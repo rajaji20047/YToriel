@@ -79,9 +79,9 @@ jobs:
           umask 077
           dir="$RUNNER_TEMP/signing"
           mkdir -p "$dir"
-          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$dir/release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$dir/release.p12"
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
-            "$dir/release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > "$dir/keystore.properties"
+            "$dir/release.p12" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > "$dir/keystore.properties"
           echo "ORIEL_SIGNING_PROPERTIES=$dir/keystore.properties" >> "$GITHUB_ENV"
       - name: Build
         run: ./gradlew --no-daemon :app:assembleRelease

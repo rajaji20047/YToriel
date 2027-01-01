@@ -29,8 +29,8 @@ android {
         applicationId = "io.github.rajaji20047.clearstream"
         minSdk = 26
         targetSdk = 36
-        versionCode = 29
-        versionName = "1.1.0-beta.2"
+        versionCode = 30
+        versionName = "1.1.0-beta.3"
     }
 
     signingConfigs {

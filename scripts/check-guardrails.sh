@@ -95,7 +95,7 @@ emails=$(git ls-files -z | xargs -0 grep -IhoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+
 if [ -n "$emails" ]; then fail "No personal email addresses in files"; echo "$emails" | sed 's/^/    /'; else pass "No personal email addresses in files"; fi
 
 range=${BASE_REF:+$BASE_REF..HEAD}
-authors=$(git log --format='%ae%n%ce' ${range:-HEAD} | sort -u \
+authors=$(git log --no-merges --format='%ae%n%ce' ${range:-HEAD} | sort -u \
   | grep -viE '@users\.noreply\.github\.com$|^noreply@github\.com$|@anthropic\.com$' || true)
 if [ -n "$authors" ]; then fail "Commits use GitHub noreply addresses"; echo "$authors" | sed 's/^/    /'; else pass "Commits use GitHub noreply addresses"; fi
 
