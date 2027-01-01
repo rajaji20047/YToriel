@@ -90,24 +90,26 @@ class SearchModel(private val graph: AppGraph, initial: String?, private val sav
         _state.update { it.copy(query = q, submitted = q, params = params, picked = picked, selectedChip = chip, chips = if (it.submitted == q) it.chips else emptyList(), allFilters = if (it.submitted == q) it.allFilters else emptyList(), loading = true, error = null, moreFailed = false, loadingMore = false, suggestions = emptyList(), page = if (it.submitted == q) it.page else null) }
         job = viewModelScope.launch {
             val result = withContext(Dispatchers.IO) { runCatching { previewPage ?: graph.yt.search(q, params) } }
-            result.onSuccess { page ->
-                _state.update {
-                    it.copy(
-                        page = page, loading = false,
-                        allFilters = if (params == null && page.filters.isNotEmpty()) page.filters else it.allFilters,
-                        // The chips come from the unfiltered page (a restored search may only have a filtered one).
-                        chips = if (params == null || it.chips.isEmpty()) page.feed.chips else it.chips,
-                    )
-                }
-                graph.ahead.of(page.feed) { graph.yt.searchMore(it) }
-                pendingChip?.let { title ->
-                    pendingChip = null
-                    val c = _state.value.chips.firstOrNull { it.title == title } ?: return@let
-                    if (c.params == null) chip(c) else _state.update { it.copy(selectedChip = c.title) }
-                }
-            }
+            result.onSuccess { page -> applySearchResult(page, params) }
                 // Never the query itself: a report may be posted publicly.
                 .onFailure { e -> graph.notePageFailure("Searching", e); if (e !is kotlinx.coroutines.CancellationException) _state.update { onFail(it).copy(loading = false, error = friendlyError(e)) } }
+        }
+    }
+
+    private fun applySearchResult(page: SearchPage, params: String?) {
+        _state.update {
+            it.copy(
+                page = page, loading = false,
+                allFilters = if (params == null && page.filters.isNotEmpty()) page.filters else it.allFilters,
+                // The chips come from the unfiltered page (a restored search may only have a filtered one).
+                chips = if (params == null || it.chips.isEmpty()) page.feed.chips else it.chips,
+            )
+        }
+        graph.ahead.of(page.feed) { graph.yt.searchMore(it) }
+        pendingChip?.let { title ->
+            pendingChip = null
+            val c = _state.value.chips.firstOrNull { it.title == title } ?: return@let
+            if (c.params == null) chip(c) else _state.update { it.copy(selectedChip = c.title) }
         }
     }
 
