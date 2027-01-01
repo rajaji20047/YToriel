@@ -49,6 +49,7 @@ import app.oriel.data.MiniPlayer
 import app.oriel.data.ThemeMode
 import app.oriel.data.Transport
 import app.oriel.data.VideoQuality
+import app.oriel.data.VolumeBoost
 import app.oriel.data.Wash
 import app.oriel.ui.AlertAction
 import app.oriel.ui.AlertSpec
@@ -90,6 +91,18 @@ internal fun QualitySettings(p: SettingsPage) {
     SheetChoice("On mobile data", VideoQuality.entries, s.videoCellular, { it.label }) { v -> p.set { it.copy(videoCellular = v) } }
     SheetSwitch("Data saver", s.dataSaver, { v -> p.set { it.copy(dataSaver = v) } }, detail = "Uses less, looks softer")
     SheetChoice("Sound", AudioQuality.entries, s.audioQuality, { it.label }, detail = s.audioQuality.detail) { v -> p.set { it.copy(audioQuality = v) } }
+    SheetSwitch(
+        "Prefer Opus audio", s.preferOpus, { v -> p.set { it.copy(preferOpus = v) } },
+        detail = "Crisper sound via separate Opus stream when Sound is High",
+    )
+    SheetSwitch(
+        "Stable volume", s.stableVolume, { v -> p.set { it.copy(stableVolume = v) } },
+        detail = "Levels quiet and loud videos and limits sudden peaks",
+    )
+    SheetChoice(
+        "Volume boost", VolumeBoost.entries, s.volumeBoost, { it.label },
+        detail = "Extra gain for quiet videos and lectures",
+    ) { v -> p.set { it.copy(volumeBoost = v) } }
     if (signedIn) SheetSwitch("Premium sound", profile.premiumFormats, { v -> p.graph.account.setPremium(profile.id, v) }, detail = "256 kbps, on Premium accounts")
 }
 

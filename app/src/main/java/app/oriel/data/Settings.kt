@@ -34,6 +34,16 @@ enum class AudioQuality(val label: String, val detail: String, val stream: Strea
     @SerialName("HIGH") HIGH("High", "Best available · ≈130–160 kbps, 256 kbps with Premium", StreamQuality.HIGH),
 }
 
+/** Extra gain applied through LoudnessEnhancer for quiet videos and lectures. */
+@Serializable
+enum class VolumeBoost(val db: Int, val label: String) {
+    @SerialName("OFF") OFF(0, "Off"),
+    @SerialName("DB_3") DB_3(3, "+3 dB"),
+    @SerialName("DB_6") DB_6(6, "+6 dB"),
+    @SerialName("DB_9") DB_9(9, "+9 dB"),
+    @SerialName("DB_12") DB_12(12, "+12 dB"),
+}
+
 /** How video bytes travel; see [StreamProtocol]. */
 @Serializable
 enum class Transport(val label: String, val detail: String, val protocol: StreamProtocol) {
@@ -89,6 +99,9 @@ data class SettingsState(
     val videoWifi: VideoQuality = VideoQuality.AUTO,
     val videoCellular: VideoQuality = VideoQuality.AUTO,
     val audioQuality: AudioQuality = AudioQuality.HIGH,
+    val preferOpus: Boolean = false,
+    val stableVolume: Boolean = false,
+    val volumeBoost: VolumeBoost = VolumeBoost.OFF,
     val dataSaver: Boolean = false,
     val transport: Transport = Transport.AUTO,
     /** Read once, into the account signed in when profiles came: Premium is now each account's ([app.oriel.data.Profile.premiumFormats]). Kept so older settings still read. */

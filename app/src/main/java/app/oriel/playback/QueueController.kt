@@ -134,9 +134,11 @@ class QueueController(
      */
     fun adaptive(video: Video): Boolean {
         if (_audioOnly.value || video.id in noLadder || graph.settings.current.transport == Transport.SABR) return false
+        val quality = graph.settings.streamQuality(graph.network.metered.value)
+        // HLS has no high-quality Opus rendition: route High + Prefer Opus to separate streams.
+        if (graph.settings.current.preferOpus && quality == StreamQuality.HIGH) return false
         if (!pinned()) return true
-        // HLS has no high-quality Opus rendition. Keep the requested audio on manual picks.
-        return (height() ?: 0) <= LADDER_TOP && graph.settings.streamQuality(graph.network.metered.value) != StreamQuality.HIGH
+        return (height() ?: 0) <= LADDER_TOP && quality != StreamQuality.HIGH
     }
 
     fun item(video: Video): MediaItem = MediaItems.build(video, height(), adaptive(video))

@@ -66,6 +66,9 @@ class StoredDataTest {
         // Not in the old document: today's defaults.
         assertFalse(s.sponsorBlock)
         assertFalse(s.returnDislike)
+        assertFalse(s.preferOpus)
+        assertFalse(s.stableVolume)
+        assertEquals(VolumeBoost.OFF, s.volumeBoost)
         assertTrue(s.backgroundPlay)
         assertTrue(s.liquidMotion)
         assertTrue(s.preferOriginalAudio)

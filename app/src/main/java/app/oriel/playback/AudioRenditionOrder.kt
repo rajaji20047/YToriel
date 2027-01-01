@@ -35,6 +35,7 @@ import java.io.ByteArrayInputStream
 class AudioRenditionOrder(
     private val preference: () -> AudioPreference = { AudioPreference() },
     private val preferLow: () -> Boolean,
+    private val preferOpus: () -> Boolean = { false },
 ) : HlsPlaylistParserFactory {
     private val base = DefaultHlsPlaylistParserFactory()
 
@@ -49,17 +50,36 @@ class AudioRenditionOrder(
         // Kept as text too: Media3 drops YouTube's own attributes, which say which track is the original.
         val bytes = input.readBytes()
         val playlist = parser.parse(uri, ByteArrayInputStream(bytes))
-        if (playlist is HlsMultivariantPlaylist && playlist.audios.size > 1) arrange(playlist, String(bytes), preferLow(), preference()) else playlist
+        if (playlist is HlsMultivariantPlaylist && playlist.audios.size > 1) {
+            arrange(playlist, String(bytes), preferLow(), preference(), preferOpus())
+        } else playlist
     }
 
     companion object {
         private const val HE_AAC = "mp4a.40.5"
+        private const val OPUS = "opus"
 
-        fun reorder(p: HlsMultivariantPlaylist, low: Boolean): HlsMultivariantPlaylist =
-            withAudios(p, p.audios.sortedBy { a -> (a.format.codecs?.contains(HE_AAC) == true) != low })
+        fun reorder(p: HlsMultivariantPlaylist, low: Boolean, opus: Boolean = false): HlsMultivariantPlaylist {
+            val ranked = p.audios.sortedBy { a ->
+                val codecs = a.format.codecs.orEmpty().lowercase()
+                when {
+                    low -> if (codecs.contains(HE_AAC)) 0 else 1
+                    opus && codecs.contains(OPUS) -> 0
+                    codecs.contains(HE_AAC) -> 2
+                    else -> 1
+                }
+            }
+            return withAudios(p, ranked)
+        }
 
         /** [reorder], after tagging each language's renditions and moving DEFAULT to the one [preference] picks. */
-        fun arrange(p: HlsMultivariantPlaylist, text: String, low: Boolean, preference: AudioPreference): HlsMultivariantPlaylist {
+        fun arrange(
+            p: HlsMultivariantPlaylist,
+            text: String,
+            low: Boolean,
+            preference: AudioPreference,
+            opus: Boolean = false,
+        ): HlsMultivariantPlaylist {
             val contents = renditionContents(text)
             // One track per name, as Media3 groups them: a language's two codecs are one choice.
             val tracks = p.audios.distinctBy { it.name }.map { r ->
@@ -89,7 +109,7 @@ class AudioRenditionOrder(
                 if (role == 0 && flags == r.format.selectionFlags) r
                 else HlsMultivariantPlaylist.Rendition(r.url, r.format.buildUpon().setRoleFlags(r.format.roleFlags or role).setSelectionFlags(flags).build(), r.groupId, r.name, r.stableRenditionId)
             }
-            return reorder(withAudios(p, audios), low)
+            return reorder(withAudios(p, audios), low, opus)
         }
 
         /**

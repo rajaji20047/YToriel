@@ -35,12 +35,14 @@ class OrielMediaSourceFactory(
     private val openingSpeed: () -> Float = { 1f },
     /** HE-AAC over AAC-LC when HLS offers both; see [AudioRenditionOrder]. */
     preferLowAudio: () -> Boolean = { false },
+    /** Prefer Opus ahead of AAC when an HLS playlist lists both; see [AudioRenditionOrder]. */
+    preferOpusAudio: () -> Boolean = { false },
 ) : MediaSource.Factory {
     private val progressive = ProgressiveMediaSource.Factory(
         dataSourceFactory,
         DefaultExtractorsFactory().setConstantBitrateSeekingEnabled(true),
     )
-    private val audioOrder = AudioRenditionOrder(audioPreference, preferLowAudio)
+    private val audioOrder = AudioRenditionOrder(audioPreference, preferLowAudio, preferOpusAudio)
     private val hls = HlsMediaSource.Factory(liveDataSourceFactory).setAllowChunklessPreparation(true).setPlaylistParserFactory(audioOrder)
     private val adaptive = HlsMediaSource.Factory(adaptiveDataSourceFactory).setAllowChunklessPreparation(true).setPlaylistParserFactory(audioOrder)
 

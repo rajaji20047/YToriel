@@ -47,9 +47,9 @@ class ReadyVideos(context: Context, graph: AppGraph) {
             OrielMediaSourceFactory(
                 graph.dataSources.playback, graph.dataSources.live, graph.adaptive.dataSource, graph::audioPreference,
                 graph.dataSources.rungs, { graph.settings.current.defaultSpeed },
-            ) {
-                graph.settings.lowAudio(graph.network.metered.value)
-            },
+                preferLowAudio = { graph.settings.lowAudio(graph.network.metered.value) },
+                preferOpusAudio = { graph.settings.current.preferOpus },
+            ),
         )
         .setRenderersFactory(DefaultRenderersFactory(context).setEnableDecoderFallback(true))
         .setLoadControl(Abr.loadControl { graph.connection.roomy })

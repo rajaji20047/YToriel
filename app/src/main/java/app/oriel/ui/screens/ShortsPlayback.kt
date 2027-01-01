@@ -15,6 +15,7 @@ import androidx.media3.exoplayer.source.preload.DefaultPreloadManager
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import app.oriel.AppGraph
 import app.oriel.core.model.Video
+import app.oriel.playback.AudioEnhancer
 import app.oriel.playback.OrielMediaSourceFactory
 import app.oriel.playback.MediaItems
 import app.oriel.playback.OrielLoadErrorPolicy
@@ -57,9 +58,11 @@ internal class ShortsPlayback(context: android.content.Context, private val grap
         }
     }
 
-    private val sources = OrielMediaSourceFactory(graph.dataSources.playback, graph.dataSources.live, graph.adaptive.dataSource, graph::audioPreference, graph.dataSources.rungs) {
-        graph.settings.lowAudio(graph.network.metered.value)
-    }
+    private val sources = OrielMediaSourceFactory(
+        graph.dataSources.playback, graph.dataSources.live, graph.adaptive.dataSource, graph::audioPreference, graph.dataSources.rungs,
+        preferLowAudio = { graph.settings.lowAudio(graph.network.metered.value) },
+        preferOpusAudio = { graph.settings.current.preferOpus },
+    )
     private val builder = DefaultPreloadManager.Builder(context, control)
         .setMediaSourceFactory(sources)
         // Starts on half a second of picture: a short is a swipe away from being skipped.
@@ -106,6 +109,7 @@ internal class ShortsPlayback(context: android.content.Context, private val grap
 
     fun resume() { if (!held && player.mediaItemCount > 0) player.play() }
     private val retryScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
+    private val enhancer = AudioEnhancer.bind(player, graph, retryScope)
 
     /**
      * A failed short is never left stuck. A refused URL benches the client that minted it and
@@ -219,6 +223,7 @@ internal class ShortsPlayback(context: android.content.Context, private val grap
     }
 
     fun release() {
+        enhancer.close()
         retryScope.cancel()
         preload.release()
         player.release()

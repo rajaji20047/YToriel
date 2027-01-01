@@ -184,6 +184,11 @@ class StreamResolver(
 
     fun streamForUrl(url: String): ResolvedStream? = byUrl[url]
 
+    /** YouTube's loudness metadata (relative to -14 LUFS) for a cached stream of [videoId], if resolved. */
+    fun loudnessFor(videoId: String): Double? = synchronized(cache) {
+        cache.values.lastOrNull { it.videoId == videoId && it.loudnessDb != null }?.loudnessDb
+    }
+
     /**
      * Resolves [request], sharing one extraction among everyone who asks for it at once.
      *

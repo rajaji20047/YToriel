@@ -69,15 +69,14 @@ class PlaybackService : MediaLibraryService() {
     private val scope = MainScope()
     private lateinit var player: ExoPlayer
     private lateinit var ready: ReadyVideos
+    private lateinit var enhancer: AudioEnhancer
     private lateinit var session: MediaLibrarySession
     lateinit var queue: QueueController
         private set
 
     /** The player itself, for drawing video in-process. */
     val exoPlayer: ExoPlayer get() = player
-
     private val refusals = HashMap<String, Int>()
-    /** Per video, how often playback stopped on the network after the loader's own retries. */
     private val stalls = HashMap<String, Int>()
     private var recoverJob: Job? = null
     /** The delayed move past a video that failed; a transition of any kind makes it moot. */
@@ -114,7 +113,7 @@ class PlaybackService : MediaLibraryService() {
             setWakeMode(C.WAKE_MODE_NETWORK)
         }
         player.addListener(listener)
-
+        enhancer = AudioEnhancer.bind(player, graph, scope)
         queue = QueueController(player, graph, scope, ready) { _lastError.value = null }
         reporter = WatchReporter(graph)
 
@@ -213,6 +212,7 @@ class PlaybackService : MediaLibraryService() {
         queue.close()
         reporter.close()
         session.release()
+        enhancer.close()
         ready.close()
         scope.cancel()
         super.onDestroy()
