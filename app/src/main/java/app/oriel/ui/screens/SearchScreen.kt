@@ -125,9 +125,9 @@ fun SearchScreen(initial: String?) {
         }
     }
 
-    fun submit(q: String, voice: Boolean = false) {
+    fun submit(q: String) {
         focusManager.clearFocus(); keyboard?.hide()
-        model.submit(q, voice = voice)
+        model.submit(q)
         app.scope.launch { listState.scrollToItem(0) }
     }
 
@@ -142,7 +142,7 @@ fun SearchScreen(initial: String?) {
     val canListen = remember { voiceIntent.resolveActivity(context.packageManager) != null }
     val listen = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->
         val heard = result.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.trim()
-        if (!heard.isNullOrEmpty()) { model.type(heard); submit(heard, voice = true) }
+        if (!heard.isNullOrEmpty()) { model.type(heard); submit(heard) }
     }
     val haptics = rememberHaptics()
     val voiceButton: @Composable () -> Unit = {

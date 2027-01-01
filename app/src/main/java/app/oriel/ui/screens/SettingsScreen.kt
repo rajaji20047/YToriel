@@ -155,7 +155,11 @@ private fun AboutApp(app: AppState) {
             Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium, color = quietInk())
         }
     }
-    SheetNote("$COPYRIGHT ($UPSTREAM_URL). No analytics, no auto-updater, and optional SponsorBlock/Return YouTube Dislike off by default. Free software under the GNU GPL v3; see Licences. Not affiliated with or endorsed by YouTube or Google.")
+    SheetNote(
+        "$COPYRIGHT ($UPSTREAM_URL). No analytics, no auto-updater, and optional " +
+            "SponsorBlock/Return YouTube Dislike off by default. Free software under " +
+            "the GNU GPL v3; see Licences. Not affiliated with or endorsed by YouTube or Google.",
+    )
     SheetActions(listOf("Fork source" to { app.openExternally(SOURCE_URL) }, "Upstream Oriel" to { app.openExternally(UPSTREAM_URL) }))
 }
 

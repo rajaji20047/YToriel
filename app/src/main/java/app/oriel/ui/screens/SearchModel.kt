@@ -71,8 +71,8 @@ class SearchModel(private val graph: AppGraph, initial: String?, private val sav
         }
     }
 
-    fun submit(query: String, params: String? = null, picked: List<SearchFilter> = emptyList(), voice: Boolean = false) =
-        load(query, params, picked, chip = null, voice = voice)
+    fun submit(query: String, params: String? = null, picked: List<SearchFilter> = emptyList()) =
+        load(query, params, picked, chip = null)
 
     /**
      * Searches [query] with [params], showing [chip] as the picked chip. [onFail] puts back what
@@ -80,7 +80,7 @@ class SearchModel(private val graph: AppGraph, initial: String?, private val sav
      */
     private fun load(
         query: String, params: String?, picked: List<SearchFilter>, chip: String?,
-        voice: Boolean = false, record: Boolean = true, onFail: (SearchState) -> SearchState = { it },
+        record: Boolean = true, onFail: (SearchState) -> SearchState = { it },
     ) {
         val q = query.trim().ifEmpty { return }
         if (record && !graph.settings.current.pauseSearchHistory) graph.library.addSearch(q)
