@@ -49,7 +49,7 @@ class AudioTrackChoiceTest {
     """.trimIndent()
 
     private fun parse(preference: AudioPreference, low: Boolean = false): HlsMultivariantPlaylist =
-        AudioRenditionOrder({ preference }) { low }.createPlaylistParser().parse(Uri.parse("https://example.org/master.m3u8"), master.byteInputStream()) as HlsMultivariantPlaylist
+        AudioRenditionOrder({ preference }, { low }).createPlaylistParser().parse(Uri.parse("https://example.org/master.m3u8"), master.byteInputStream()) as HlsMultivariantPlaylist
 
     @Test fun theCodecOrderStillFollowsSoundQuality() {
         val standard = parse(AudioPreference())
