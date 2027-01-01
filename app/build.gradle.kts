@@ -29,8 +29,8 @@ android {
         applicationId = "app.playtube"
         minSdk = 26
         targetSdk = 36
-        versionCode = 31
-        versionName = "1.1.0-beta.4"
+        versionCode = 32
+        versionName = "1.1.0-beta.5"
     }
 
     signingConfigs {
