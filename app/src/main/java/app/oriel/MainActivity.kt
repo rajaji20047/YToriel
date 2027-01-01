@@ -183,7 +183,7 @@ class MainActivity : ComponentActivity() {
         val params = window.attributes
         params.preferredDisplayModeId = if (high) best?.modeId ?: 0 else 0
         window.attributes = params
-    }.onFailure { android.util.Log.w("ClearStream", "Couldn't set the refresh rate", it) }
+    }.onFailure { android.util.Log.w("PlayTube", "Couldn't set the refresh rate", it) }
 
     companion object {
         const val EXTRA_OPEN_PLAYER = "open_player"

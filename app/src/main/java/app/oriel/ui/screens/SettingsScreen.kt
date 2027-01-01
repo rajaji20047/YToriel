@@ -61,7 +61,7 @@ import java.util.Locale
 /** Settings' sheets, each opened from its tile. */
 enum class SettingsSection(val title: String) {
     QUALITY("Quality"), PLAYBACK("Playback"), COMMUNITY("Skipping"), APPEARANCE("Appearance"),
-    PRIVACY("Privacy"), PHONE("This phone"), COUNTRY("Popular in"), LICENCES("Licences"), ABOUT("ClearStream"), NOTIFICATIONS("Notifications"),
+    PRIVACY("Privacy"), PHONE("This phone"), COUNTRY("Popular in"), LICENCES("Licences"), ABOUT("PlayTube"), NOTIFICATIONS("Notifications"),
 }
 
 @Composable
@@ -200,14 +200,14 @@ private fun ColumnScope.Countries(p: SettingsPage, done: () -> Unit) {
 
 internal fun countryName(code: String): String = Locale.Builder().setRegion(code).build().displayCountry
 
-private const val COPYRIGHT = "ClearStream · Based on Oriel © 2026 khush2003"
+private const val COPYRIGHT = "PlayTube · Based on Oriel © 2026 khush2003"
 private const val UPSTREAM_URL = "https://github.com/khush2003/oriel"
 private const val SOURCE_URL = "https://github.com/rajaji20047/YToriel"
 
 private class Licensed(val name: String, val note: String?, val licence: String)
 
 private val LICENCES = listOf(
-    Licensed("ClearStream", "Hardened fork based on Oriel by khush2003", "GPL-3.0 only, with attribution terms (NOTICE)"),
+    Licensed("PlayTube", "Hardened fork based on Oriel by khush2003", "GPL-3.0 only, with attribution terms (NOTICE)"),
     Licensed("Oriel", "© 2026 khush2003 · $UPSTREAM_URL", "GPL-3.0 only, with attribution terms (NOTICE)"),
     Licensed("BitChord", "Interface design and components", "GPL-3.0"),
     Licensed("InnerTubeX", "Stream resolution", "GPL-3.0"),

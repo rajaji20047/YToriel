@@ -189,7 +189,7 @@ fun OrielRoot(app: AppState, inPip: Boolean) {
             // Remembered before it's shown: if showing it went wrong too, it isn't asked again and again.
             withContext(Dispatchers.IO) { CrashLog.markAsked(graph.context, crash.time) }
             app.alert = AlertSpec(
-                "ClearStream closed unexpectedly",
+                "PlayTube closed unexpectedly",
                 "A scrubbed note of what went wrong is kept only on this phone. You can preview, copy or share it locally.",
                 listOf(
                     AlertAction("Dismiss"),

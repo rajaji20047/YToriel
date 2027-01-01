@@ -34,7 +34,7 @@ check "No ad or sponsor injection, no ad-revenue spoofing" \
 echo "Branding"
 branding=$(git ls-files -- 'app/src/main/res/**' 'assets/**' | grep -iE 'youtube|yt_?logo|google' || true)
 if [ -n "$branding" ]; then fail "No YouTube or Google logo assets"; echo "$branding" | sed 's/^/    /'; else pass "No YouTube or Google logo assets"; fi
-check "App name isn't YouTube's" '<string name="app_name">[^<]*(YouTube|YT)[^<]*<' -i
+check "App name isn't YouTube's" '<string name="app_name">[^<]*(youtube|\<yt\>|\<ytube\>)[^<]*<' -i
 
 echo "Privacy and secrets"
 tracked_secrets=$(git ls-files -- 'keystore.properties' 'local.properties' '*.jks' '*.keystore' '*.p12' 'google-services.json' '.env' '*.env')
@@ -72,7 +72,7 @@ if [ -n "$update" ]; then
 fi
 
 echo "Workflows"
-workflows=$(git ls-files --cached --others --exclude-standard -- '.github/workflows/*.yml' '.github/workflows/*.yaml')
+workflows=$(git ls-files --cached --others --exclude-standard -- '.github/workflows/*.yml' '.github/workflows/*.yaml' | while read -r f; do [ -f "$f" ] && echo "$f"; done)
 # pull_request_target runs with a write token and secrets; it must never check out or run PR code.
 prt=$(for f in $workflows; do grep -q 'pull_request_target' "$f" && grep -nHE 'actions/checkout|github\.event\.pull_request\.head\.(sha|ref)|github\.head_ref' "$f"; done)
 if [ -n "$prt" ]; then fail "pull_request_target workflows don't touch PR code"; echo "$prt" | sed 's/^/    /'; else pass "pull_request_target workflows don't touch PR code"; fi

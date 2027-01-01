@@ -96,7 +96,7 @@ jobs:
           apksigner="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/36.0.0/apksigner"
           mkdir dist
           for abi in universal arm64-v8a armeabi-v7a x86_64 x86; do
-            apk="dist/ClearStream-$VERSION-$abi.apk"
+            apk="dist/PlayTube-$VERSION-$abi.apk"
             cp "app/build/outputs/apk/release/app-$abi-release.apk" "$apk"
             certs=$("$apksigner" verify --print-certs "$apk")
             signers=$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' <<< "$certs" || true)
@@ -155,6 +155,6 @@ jobs:
           \`\`\`
 
           To check a file was built from this tag by this repository's release workflow:
-          \`gh attestation verify ClearStream-$VERSION-arm64-v8a.apk -R $GH_REPO\`"
+          \`gh attestation verify PlayTube-$VERSION-arm64-v8a.apk -R $GH_REPO\`"
           gh release create "$GITHUB_REF_NAME" dist/*.apk dist/SHA256SUMS.txt --draft "${prerelease[@]}" \
-            --title "ClearStream $VERSION" --notes "$notes"
+            --title "PlayTube $VERSION" --notes "$notes"

@@ -78,7 +78,7 @@ enum class ThemeMode(val label: String) { @SerialName("SYSTEM") SYSTEM("Follow p
 @Serializable
 enum class Accent(val label: String) {
     /** Coral, the default. */
-    @SerialName("ORIEL") ORIEL("ClearStream"),
+    @SerialName("ORIEL") ORIEL("PlayTube"),
     @SerialName("AMBER") AMBER("Amber"), @SerialName("GREEN") GREEN("Green"), @SerialName("BLUE") BLUE("Blue"),
     @SerialName("INDIGO") INDIGO("Indigo"), @SerialName("PINK") PINK("Pink"), @SerialName("GRAPHITE") GRAPHITE("Graphite"),
 }

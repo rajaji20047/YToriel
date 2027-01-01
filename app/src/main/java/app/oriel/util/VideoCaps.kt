@@ -28,7 +28,7 @@ object VideoCaps {
 
     /** The tallest height a hardware VP9 or AV1 decoder plays at 30 fps; 1080 when the device won't say. */
     fun hardwareHeight(): Int = cached ?: runCatching { probe() }
-        .onFailure { Log.w("ClearStream", "Couldn't query decoders", it) }
+        .onFailure { Log.w("PlayTube", "Couldn't query decoders", it) }
         .getOrDefault(1080).also { cached = it }
 
     @Volatile private var cached: Int? = null

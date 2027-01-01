@@ -1,6 +1,6 @@
 # Privacy
 
-ClearStream is a hardened fork based on [Oriel by khush2003](https://github.com/khush2003/oriel).
+PlayTube is a hardened fork based on [Oriel by khush2003](https://github.com/khush2003/oriel).
 It has no server, no telemetry, no auto-updater, and no account of its own.
 
 ## Removed from upstream
@@ -15,7 +15,7 @@ It has no server, no telemetry, no auto-updater, and no account of its own.
   channels, notifications rules, and settings stay in private app storage and are excluded from
   Android backups and device-to-device transfers.
 - If you sign in: your YouTube session cookie is encrypted with AES-256-GCM using a key kept in the
-  Android Keystore (`clearstream.account.cookie`). It is never logged, and `CredentialGuard` strips
+  Android Keystore (`playtube.account.cookie`). It is never logged, and `CredentialGuard` strips
   credential headers on any request not going over HTTPS (port 443, no userinfo) to YouTube/Google.
 - Re-authenticating a profile whose `DATASYNC_ID` is missing or does not match clears its cached
   pages on disk so feeds from a prior account cannot leak across accounts (Issue #73).

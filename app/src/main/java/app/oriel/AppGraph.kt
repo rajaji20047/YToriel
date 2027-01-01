@@ -291,9 +291,9 @@ class AppGraph(val context: Context) {
     }
 
     companion object {
-        private const val TAG = "ClearStream"
+        private const val TAG = "PlayTube"
         /** The Android Keystore key the sign-in cookies are sealed with. */
-        private const val KEY_ALIAS = "clearstream.account.cookie"
+        private const val KEY_ALIAS = "playtube.account.cookie"
         private const val KEY_LOCALE = "locale"
         private val PREFS = listOf("account", "session", "resolver", "diagnostics", "abr")
 

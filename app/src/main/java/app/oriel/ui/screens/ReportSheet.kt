@@ -153,7 +153,7 @@ fun ReportSheet(app: AppState, request: ReportRequest, onDismiss: () -> Unit) {
         }
         Column(Modifier.padding(horizontal = SHEET_GUTTER).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ActionPill("Copy report", OrielIcons.Copy, enabled = ready, filled = true, modifier = Modifier.fillMaxWidth(), onClick = {
-                context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("ClearStream diagnostics", ProblemReport.compose(input())))
+                context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("PlayTube diagnostics", ProblemReport.compose(input())))
                 close { app.notice("Scrubbed report copied to clipboard") }
             })
             Text(
@@ -164,7 +164,7 @@ fun ReportSheet(app: AppState, request: ReportRequest, onDismiss: () -> Unit) {
             ActionPill("Share…", OrielIcons.Share, enabled = ready, modifier = Modifier.fillMaxWidth(), onClick = {
                 val send = Intent(Intent.ACTION_SEND)
                     .setType("text/plain")
-                    .putExtra(Intent.EXTRA_SUBJECT, "ClearStream diagnostics: ${kind.label}")
+                    .putExtra(Intent.EXTRA_SUBJECT, "PlayTube diagnostics: ${kind.label}")
                     .putExtra(Intent.EXTRA_TEXT, ProblemReport.compose(input()))
                 close { runCatching { context.startActivity(Intent.createChooser(send, "Share diagnostics")) } }
             })

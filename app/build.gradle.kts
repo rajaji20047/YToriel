@@ -26,11 +26,11 @@ android {
     compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
-        applicationId = "io.github.rajaji20047.clearstream"
+        applicationId = "app.playtube"
         minSdk = 26
         targetSdk = 36
-        versionCode = 30
-        versionName = "1.1.0-beta.3"
+        versionCode = 31
+        versionName = "1.1.0-beta.4"
     }
 
     signingConfigs {

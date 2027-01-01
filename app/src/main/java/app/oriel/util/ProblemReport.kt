@@ -130,7 +130,7 @@ object ProblemReport {
 
     fun compose(input: ReportInput, maxChars: Int = MAX_CHARS): String {
         val text = buildString {
-            appendLine("ClearStream diagnostics: ${input.kind.label}")
+            appendLine("PlayTube diagnostics: ${input.kind.label}")
             appendLine()
             appendLine("What happened:")
             appendLine(input.description.trim().ifEmpty { "(not described)" })
