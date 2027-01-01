@@ -44,6 +44,8 @@ class LoginNavigationTest {
             "https://google.co.th.example.net/",
             "https://mygoogle.co.th/",
             "https://youtube.com.example.net/",
+            "https://accounts.google.com:8443/ServiceLogin",
+            "https://user:fake" + "@" + "accounts.google.com/ServiceLogin",
         ).forEach { assertEquals(it, LoginNavigation.EXTERNAL, nav(it)) }
     }
 

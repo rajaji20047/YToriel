@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -57,13 +56,12 @@ import app.oriel.ui.components.SheetTitle
 import app.oriel.ui.components.quietInk
 import app.oriel.ui.components.rowLine
 import app.oriel.ui.navigation.LoginRoute
-import app.oriel.update.Updates
 import java.util.Locale
 
 /** Settings' sheets, each opened from its tile. */
 enum class SettingsSection(val title: String) {
     QUALITY("Quality"), PLAYBACK("Playback"), COMMUNITY("Skipping"), APPEARANCE("Appearance"),
-    PRIVACY("Privacy"), PHONE("This phone"), COUNTRY("Popular in"), LICENCES("Licences"), ABOUT("Oriel"), NEWS("What's new"), NOTIFICATIONS("Notifications"),
+    PRIVACY("Privacy"), PHONE("This phone"), COUNTRY("Popular in"), LICENCES("Licences"), ABOUT("ClearStream"), NOTIFICATIONS("Notifications"),
 }
 
 @Composable
@@ -81,9 +79,6 @@ fun SettingsSectionScreen(name: String?) {
     val profiles by graph.account.profiles.collectAsState()
     val recent by graph.library.state.collectSlice { l -> l.history.take(6).map { it.video } }
     val rules by graph.notifications.rules.collectAsState()
-    val context = LocalContext.current
-    val updates = remember(context) { Updates.get(context) }
-    val update by updates.state.collectAsState()
     var section by rememberSaveable { mutableStateOf(SettingsSection.entries.firstOrNull { it.name == name }) }
 
     PageScaffold(title = "Settings", state = rememberPageState(), onBack = app::back, width = PageWidth.Form, largeTitle = false) {
@@ -102,17 +97,11 @@ fun SettingsSectionScreen(name: String?) {
         item(key = "tiles") { SettingsHub(s, recent, bellSummary(rules).takeIf { signedIn }) { section = it } }
         item(key = "oriel") {
             val links = listOf<Pair<String, () -> Unit>>(
-                "Report a problem" to { app.reportProblem() },
+                "Diagnostics" to { app.reportProblem() },
                 "Licences" to { section = SettingsSection.LICENCES },
                 "About" to { section = SettingsSection.ABOUT },
             )
-            val release = update.available?.takeIf { update.supported }
-            val first: Pair<String, () -> Unit>? = when {
-                release != null -> "Update to ${release.version}" to updates::open
-                update.history.unread -> "What's new" to { section = SettingsSection.NEWS }
-                else -> null
-            }
-            HubFooter(listOfNotNull(first) + links, first != null)
+            HubFooter(links, news = false)
         }
     }
 
@@ -139,11 +128,10 @@ private fun ColumnScope.SettingsSheet(section: SettingsSection, page: SettingsPa
         SettingsSection.COMMUNITY -> CommunitySettings(page)
         SettingsSection.APPEARANCE -> AppearanceSettings(page)
         SettingsSection.PRIVACY -> PrivacySettings(page)
-        SettingsSection.PHONE -> PhoneSettings(page, { go(SettingsSection.NEWS) }) { go(SettingsSection.COUNTRY) }
+        SettingsSection.PHONE -> PhoneSettings(page) { go(SettingsSection.COUNTRY) }
         SettingsSection.COUNTRY -> Countries(page) { go(SettingsSection.PHONE) }
         SettingsSection.LICENCES -> LICENCES.forEachIndexed { i, l -> LicenceRow(l, line = i > 0) }
-        SettingsSection.ABOUT -> AboutOriel(page.app) { go(SettingsSection.NEWS) }
-        SettingsSection.NEWS -> WhatsNew(page.app)
+        SettingsSection.ABOUT -> AboutApp(page.app)
         SettingsSection.NOTIFICATIONS -> NotificationSettings(page)
     }
 }
@@ -158,17 +146,17 @@ private fun LicenceRow(l: Licensed, line: Boolean) = Row(Modifier.rowLine(line).
 }
 
 @Composable
-private fun AboutOriel(app: AppState, news: () -> Unit) {
+private fun AboutApp(app: AppState) {
     Row(Modifier.padding(horizontal = SHEET_GUTTER).padding(top = 4.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         AppMark(64.dp)
         Column(Modifier.padding(start = 16.dp)) {
             // Credit required by NOTICE (GPL-3.0 section 7(b)); forks must keep it.
-            Text("Made by khush2003", style = MaterialTheme.typography.titleMedium)
+            Text("Based on Oriel by khush2003", style = MaterialTheme.typography.titleMedium)
             Text("Version ${BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodyMedium, color = quietInk())
         }
     }
-    SheetNote("$COPYRIGHT. Free software under the GNU GPL v3; see Licences. Not affiliated with or endorsed by YouTube or Google.")
-    SheetActions(listOf("What's new" to news, "Source code" to { app.openExternally(SOURCE_URL) }))
+    SheetNote("$COPYRIGHT ($UPSTREAM_URL). No analytics, no auto-updater, and optional SponsorBlock/Return YouTube Dislike off by default. Free software under the GNU GPL v3; see Licences. Not affiliated with or endorsed by YouTube or Google.")
+    SheetActions(listOf("Fork source" to { app.openExternally(SOURCE_URL) }, "Upstream Oriel" to { app.openExternally(UPSTREAM_URL) }))
 }
 
 /** The app's own icon, drawn from the launcher's layers. */
@@ -208,13 +196,15 @@ private fun ColumnScope.Countries(p: SettingsPage, done: () -> Unit) {
 
 internal fun countryName(code: String): String = Locale.Builder().setRegion(code).build().displayCountry
 
-private const val COPYRIGHT = "Oriel © 2026 khush2003"
-private const val SOURCE_URL = "https://github.com/khush2003/oriel"
+private const val COPYRIGHT = "ClearStream · Based on Oriel © 2026 khush2003"
+private const val UPSTREAM_URL = "https://github.com/khush2003/oriel"
+private const val SOURCE_URL = "https://github.com/rajaji20047/YToriel"
 
 private class Licensed(val name: String, val note: String?, val licence: String)
 
 private val LICENCES = listOf(
-    Licensed("Oriel", "© 2026 khush2003", "GPL-3.0 only, with attribution terms (NOTICE)"),
+    Licensed("ClearStream", "Hardened fork based on Oriel by khush2003", "GPL-3.0 only, with attribution terms (NOTICE)"),
+    Licensed("Oriel", "© 2026 khush2003 · $UPSTREAM_URL", "GPL-3.0 only, with attribution terms (NOTICE)"),
     Licensed("BitChord", "Interface design and components", "GPL-3.0"),
     Licensed("InnerTubeX", "Stream resolution", "GPL-3.0"),
     Licensed("Echo-Music, Convx", "Glass and overscroll, via BitChord", "GPL-3.0"),

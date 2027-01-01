@@ -5,14 +5,40 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:pivotX="54" android:pivotY="54" android:rotation="-14">
-        <path
-            android:pathData="M54,30A23,24 0,1 0,54 78A23,24 0,1 0,54 30Z M54,32.2A12.5,21.8 0,1 1,54 75.8A12.5,21.8 0,1 1,54 32.2Z"
-            android:fillType="evenOdd">
-            <aapt:attr name="android:fillColor">
-                <gradient android:type="linear" android:startX="40" android:startY="30" android:endX="68" android:endY="80"
-                    android:startColor="#FFFFFFFF" android:endColor="#FFC9C9D1" />
-            </aapt:attr>
-        </path>
-    </group>
+    <!-- Outer rounded prism shell: original translucent glass diamond/squircle shape. -->
+    <path
+        android:pathData="M46.5,27.5 Q54,20 61.5,27.5 L80.5,46.5 Q88,54 80.5,61.5 L61.5,80.5 Q54,88 46.5,80.5 L27.5,61.5 Q20,54 27.5,46.5 Z"
+        android:strokeWidth="1.6"
+        android:strokeColor="#667DD3FC">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="30" android:startY="26" android:endX="78" android:endY="82">
+                <item android:offset="0" android:color="#3838BDF8" />
+                <item android:offset="0.5" android:color="#1A0EA5E9" />
+                <item android:offset="1" android:color="#2E0369A1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Crisp inner highlight facet across the top edge. -->
+    <path
+        android:pathData="M47.8,29.8 Q54,23.6 60.2,29.8 L76.6,46.2 L54,53.2 L31.4,46.2 Z"
+        android:fillAlpha="0.22">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="54" android:startY="24" android:endX="54" android:endY="53">
+                <item android:offset="0" android:color="#FFE0F2FE" />
+                <item android:offset="1" android:color="#0038BDF8" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Glowing blue-cyan rounded play prism centered cleanly in the adaptive safe zone. -->
+    <path
+        android:pathData="M48.5,42.2 C45.8,40.6 43,42.5 43,45.6 L43,62.4 C43,65.5 45.8,67.4 48.5,65.8 L63.5,57.4 C66.2,55.9 66.2,52.1 63.5,50.6 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="43" android:startY="41" android:endX="66" android:endY="67">
+                <item android:offset="0" android:color="#FFE0F2FE" />
+                <item android:offset="0.4" android:color="#FF7DD3FC" />
+                <item android:offset="0.78" android:color="#FF38BDF8" />
+                <item android:offset="1" android:color="#FF0284C7" />
+            </gradient>
+        </aapt:attr>
+    </path>
 </vector>

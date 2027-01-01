@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.PlayCircleOutline
 import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.Edit
@@ -138,6 +139,7 @@ object OrielIcons {
     val Delete = Icons.Rounded.Delete
     val Link = Icons.Rounded.Link
     val OpenExternal = Icons.AutoMirrored.Rounded.OpenInNew
+    val Copy = Icons.Rounded.ContentCopy
     val SignIn = Icons.AutoMirrored.Rounded.Login
     val Language = Icons.Rounded.Language
     val Heart = Icons.Rounded.Favorite

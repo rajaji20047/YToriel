@@ -84,8 +84,6 @@ class SearchModel(private val graph: AppGraph, initial: String?, private val sav
     ) {
         val q = query.trim().ifEmpty { return }
         if (record && !graph.settings.current.pauseSearchHistory) graph.library.addSearch(q)
-        // Counts only: never the query.
-        if (record && _state.value.submitted != q) graph.telemetry.track("search", mapOf("voice" to voice))
         suggestJob?.cancel()
         job?.cancel()
         moreJob?.cancel()

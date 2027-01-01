@@ -38,9 +38,10 @@ class CredentialGuardTest {
             "https://i.ytimg.com.attacker.example/vi/x/hq.jpg",
             "https://notyoutube.com/",
             "https://youtube.com.example.org/",
-            // Not HTTPS, or not the HTTPS port: anyone on the path could read it.
+            // Not HTTPS, not the HTTPS port, or carrying userinfo: anyone on the path could read or spoof it.
             "http://www.youtube.com/youtubei/v1/browse",
             "https://www.youtube.com:8443/",
+            "https://user:fake" + "@" + "www.youtube.com/youtubei/v1/browse",
         )) {
             val guarded = CredentialGuard.guard(signed(url))
             assertNull(guarded.header("Cookie"), url)

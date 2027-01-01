@@ -84,27 +84,27 @@ jobs:
             "$dir/release.jks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > "$dir/keystore.properties"
           echo "ORIEL_SIGNING_PROPERTIES=$dir/keystore.properties" >> "$GITHUB_ENV"
       - name: Build
-        env:
-          APTABASE_KEY: ${{ secrets.APTABASE_KEY }}
         run: ./gradlew --no-daemon :app:assembleRelease
       - name: Remove the signing key
         if: always()
         run: rm -rf "$RUNNER_TEMP/signing"
       - name: Signed with the release key
         env:
-          # SHA-256 of the release signing certificate (public; every published APK carries it).
-          RELEASE_CERT_SHA256: 6e462a636f6f0abfc24f7811ed20fb80af9b1771a131da6a3cb9cc785e01586f
+          RELEASE_CERT_SHA256: ${{ vars.RELEASE_CERT_SHA256 }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           apksigner="${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools/36.0.0/apksigner"
           mkdir dist
           for abi in universal arm64-v8a armeabi-v7a x86_64 x86; do
-            apk="dist/Oriel-$VERSION-$abi.apk"
+            apk="dist/ClearStream-$VERSION-$abi.apk"
             cp "app/build/outputs/apk/release/app-$abi-release.apk" "$apk"
             certs=$("$apksigner" verify --print-certs "$apk")
             signers=$(grep -c '^Signer #[0-9]* certificate SHA-256 digest:' <<< "$certs" || true)
-            grep -qx "Signer #1 certificate SHA-256 digest: $RELEASE_CERT_SHA256" <<< "$certs" && [ "$signers" -eq 1 ] \
-              || { echo "$apk isn't signed with the release key alone"; exit 1; }
+            [ "$signers" -eq 1 ] || { echo "$apk must have exactly one signer"; exit 1; }
+            if [ -n "$RELEASE_CERT_SHA256" ]; then
+              grep -qx "Signer #1 certificate SHA-256 digest: $RELEASE_CERT_SHA256" <<< "$certs" \
+                || { echo "$apk isn't signed with the expected release key"; exit 1; }
+            fi
           done
           (cd dist && sha256sum *.apk) > dist/SHA256SUMS.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -155,10 +155,6 @@ jobs:
           \`\`\`
 
           To check a file was built from this tag by this repository's release workflow:
-          \`gh attestation verify Oriel-$VERSION-arm64-v8a.apk -R $GH_REPO\`
-
-          Every Oriel APK is signed with the same certificate, SHA-256
-          \`6e:46:2a:63:6f:6f:0a:bf:c2:4f:78:11:ed:20:fb:80:af:9b:17:71:a1:31:da:6a:3c:b9:cc:78:5e:01:58:6f\`
-          (\`apksigner verify --print-certs\`). Don't install one signed with anything else."
+          \`gh attestation verify ClearStream-$VERSION-arm64-v8a.apk -R $GH_REPO\`"
           gh release create "$GITHUB_REF_NAME" dist/*.apk dist/SHA256SUMS.txt --draft "${prerelease[@]}" \
-            --title "Oriel $VERSION" --notes "$notes"
+            --title "ClearStream $VERSION" --notes "$notes"

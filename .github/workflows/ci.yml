@@ -64,6 +64,8 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Verify
         run: scripts/verify.sh
+      - name: Dev build (R8, debug-signed, installable)
+        run: ./gradlew :app:assembleDev
       - name: Release build (R8, unsigned)
         run: ./gradlew :app:assembleRelease
       - name: Keep screenshots and reports
@@ -77,9 +79,11 @@ jobs:
             app/build/reports/
             core/build/reports/
           retention-days: 14
-      - name: Keep the debug APK
+      - name: Keep the debug and dev APKs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: oriel-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: clearstream-apks
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            app/build/outputs/apk/dev/*.apk
           retention-days: 14

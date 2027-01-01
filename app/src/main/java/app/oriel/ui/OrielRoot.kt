@@ -108,7 +108,6 @@ import app.oriel.ui.screens.ShortPage
 import app.oriel.ui.screens.ShortsGridScreen
 import app.oriel.ui.screens.SubscriptionsScreen
 import app.oriel.ui.screens.TopicScreen
-import app.oriel.ui.screens.UpdateHost
 import app.oriel.ui.screens.WatchLaterScreen
 import app.oriel.ui.screens.YouScreen
 import app.oriel.ui.screens.collectSlice
@@ -179,27 +178,9 @@ fun OrielRoot(app: AppState, inPip: Boolean) {
     }
     ConnectionNotices(app)
     LaunchedEffect(app) { app.graph.actions.notices.collectLatest { app.notice(it) } }
-    // Usage counts are opt-in: asked once, a little after the first launch settles, and only in
-    // builds that can report. Either answer is kept; Settings › Privacy changes it later.
-    // Then, never at the same time, a crash since last time is offered for reporting, once.
+    // Offer to view the local crash note once after a crash; nothing leaves the device automatically.
     LaunchedEffect(app) {
         val graph = app.graph
-        if (graph.telemetry.available && graph.settings.current.telemetry == null) {
-            kotlinx.coroutines.delay(4_000)
-            // Never over an alert or a report already open: it waits its turn.
-            snapshotFlow { app.alert == null && app.report == null }.first { it }
-            app.alert = AlertSpec(
-                "Help improve Oriel?",
-                "Share anonymous usage counts: app opens, which features get used, crashes, and the app and Android version. Never what you watch or search, and nothing tied to you or your account. You can change this in Settings.",
-                listOf(
-                    AlertAction("Don't Share") { graph.settings.update { it.copy(telemetry = false) } },
-                    AlertAction("Share", emphasized = true) {
-                        graph.settings.update { it.copy(telemetry = true) }
-                        graph.telemetry.track("app_open", mapOf("signedIn" to graph.account.signedIn.value, "firstRun" to true))
-                    },
-                ),
-            )
-        }
         graph.crashesChecked.await()
         val crash = withContext(Dispatchers.IO) { CrashLog.unasked(graph.context) }
         if (crash != null) {
@@ -208,11 +189,11 @@ fun OrielRoot(app: AppState, inPip: Boolean) {
             // Remembered before it's shown: if showing it went wrong too, it isn't asked again and again.
             withContext(Dispatchers.IO) { CrashLog.markAsked(graph.context, crash.time) }
             app.alert = AlertSpec(
-                "Oriel closed unexpectedly",
-                "A note of what went wrong is kept on this phone. Sending it helps get it fixed; you'll see everything in it first.",
+                "ClearStream closed unexpectedly",
+                "A scrubbed note of what went wrong is kept only on this phone. You can preview, copy or share it locally.",
                 listOf(
-                    AlertAction("Not now"),
-                    AlertAction("Report…", emphasized = true) { app.reportProblem(ReportKind.CRASH) },
+                    AlertAction("Dismiss"),
+                    AlertAction("View note…", emphasized = true) { app.reportProblem(ReportKind.CRASH) },
                 ),
             )
         }
@@ -371,7 +352,6 @@ fun OrielRoot(app: AppState, inPip: Boolean) {
                     }
                 }
             }
-            UpdateHost(app)
             AlertHost(app)
             CompositionLocalProvider(LocalAppBackdrop provides behind) {
                 val clear = TAB_BAR_HEIGHT + 14.dp + if (miniShown) MINI_BAR_HEIGHT + 8.dp else 0.dp

@@ -63,8 +63,9 @@ class StoredDataTest {
         assertEquals(setOf("sponsor", "intro"), s.sponsorCategories)
         assertEquals(ThemeMode.DARK, s.theme)
         assertEquals("DE", s.country)
-        assertEquals(false, s.telemetry)
         // Not in the old document: today's defaults.
+        assertFalse(s.sponsorBlock)
+        assertFalse(s.returnDislike)
         assertTrue(s.backgroundPlay)
         assertTrue(s.liquidMotion)
         assertTrue(s.preferOriginalAudio)
@@ -142,18 +143,18 @@ class StoredDataTest {
 
     @Test
     fun corruptSettingsKeepWhatReads() {
-        val doc = AppJson.parseToJsonElement("""{"telemetry": true, "autoplay": "sometimes", "theme": "LIGHT", "doubleTapSeekSec": [1]}""").jsonObject
+        val doc = AppJson.parseToJsonElement("""{"autoplay": "sometimes", "theme": "LIGHT", "doubleTapSeekSec": [1]}""").jsonObject
         val (s, partial) = Settings.decode(doc)
         assertTrue(partial)
-        assertEquals(true, s.telemetry)
         assertEquals(ThemeMode.LIGHT, s.theme)
         assertEquals(SettingsState().autoplay, s.autoplay)
         assertEquals(SettingsState().doubleTapSeekSec, s.doubleTapSeekSec)
     }
 
     @Test
-    fun anUnreadableTelemetryAnswerIsNotAskedAgain() {
-        val (s, _) = Settings.decode(AppJson.parseToJsonElement("""{"telemetry": {"x": 1}}""").jsonObject)
-        assertEquals(false, s.telemetry)
+    fun legacyTelemetryKeyIsSafelyIgnored() {
+        val (s, partial) = Settings.decode(AppJson.parseToJsonElement("""{"telemetry": true, "theme": "DARK"}""").jsonObject)
+        assertFalse(partial)
+        assertEquals(ThemeMode.DARK, s.theme)
     }
 }

@@ -3,7 +3,6 @@ package app.oriel.ui.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
-import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,7 +34,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import app.oriel.BuildConfig
 import app.oriel.ui.AlertAction
 import app.oriel.ui.AlertSpec
 import app.oriel.ui.AppState
@@ -57,7 +55,6 @@ import app.oriel.ui.components.veil
 import app.oriel.ui.theme.accent
 import app.oriel.util.CrashLog
 import app.oriel.util.CrashRecord
-import app.oriel.util.IssueLink
 import app.oriel.util.ProblemReport
 import app.oriel.util.ReportInput
 import app.oriel.util.ReportKind
@@ -70,9 +67,9 @@ private class Stored(val crashes: List<CrashRecord>, val trail: List<String>) {
 }
 
 /**
- * "Report a problem": what kind, what happened, the video, and the diagnostics kept on the
- * phone (previewable, word for word), sent as a prefilled GitHub issue or through the share
- * sheet. Nothing is sent from here: both hand the text to another app the person finishes in.
+ * Local diagnostics viewer: what kind, optional note, and the scrubbed crashes/errors kept on
+ * the phone (previewable, word for word). Nothing leaves the phone automatically or goes to the
+ * original author; you can copy or share it yourself via Android's share sheet.
  */
 @Composable
 fun ReportSheet(app: AppState, request: ReportRequest, onDismiss: () -> Unit) {
@@ -96,26 +93,25 @@ fun ReportSheet(app: AppState, request: ReportRequest, onDismiss: () -> Unit) {
         videoLink = link.trim().takeIf { it.isNotEmpty() },
         includeDiagnostics = include,
         header = device,
-        settings = ProblemReport.settingsSummary(settings, signedIn, graph.telemetry.available, premium = graph.account.active.value.premiumFormats),
+        settings = ProblemReport.settingsSummary(settings, signedIn, premium = graph.account.active.value.premiumFormats),
         crashes = stored?.crashes.orEmpty(),
         trail = stored?.trail.orEmpty(),
     )
-    // A GitHub form needs words; a crash speaks for itself.
-    val ready = description.isNotBlank() || kind == ReportKind.CRASH
+    val ready = description.isNotBlank() || include || kind == ReportKind.CRASH
 
     OrielSheet(onDismiss, maxHeight = 760.dp) {
         val close = LocalSheetClose.current
         if (previewing) {
             SheetTitle("Preview", onBack = { previewing = false })
             val text = remember(kind, description, link, include, stored, settings, signedIn) { ProblemReport.compose(input()) }
-            SheetNote("Exactly what's sent. Share passes this text on as it is; GitHub gets it split into the form's fields.")
+            SheetNote("Exactly what is copied or shared. Nothing is sent automatically.")
             SelectionContainer {
                 Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = SHEET_GUTTER, vertical = 12.dp))
             }
             return@OrielSheet
         }
 
-        SheetTitle("Report a problem")
+        SheetTitle("Local diagnostics")
         ChipFlow(Modifier.padding(horizontal = SHEET_GUTTER).padding(top = 2.dp, bottom = 14.dp)) {
             ReportKind.entries.forEach { k -> ChoiceChip(k.label, k == kind) { kind = k } }
         }
@@ -156,35 +152,21 @@ fun ReportSheet(app: AppState, request: ReportRequest, onDismiss: () -> Unit) {
             SheetActions(listOfNotNull(preview, if (held?.isEmpty == false) (if (cleared) "Cleared" else "Clear diagnostics") to clear else null))
         }
         Column(Modifier.padding(horizontal = SHEET_GUTTER).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            ActionPill("Open a GitHub issue", OrielIcons.OpenExternal, enabled = ready, filled = true, modifier = Modifier.fillMaxWidth(), onClick = {
-                val issue = IssueLink.build(
-                    kind = kind,
-                    description = description,
-                    videoLink = link,
-                    version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
-                    device = "${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}",
-                    diagnostics = if (include) ProblemReport.diagnostics(input()) else null,
-                    crashSignature = if (kind == ReportKind.CRASH) stored?.crashes?.firstOrNull()?.signature else null,
-                )
-                if (issue.truncated) {
-                    context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("Oriel problem report", ProblemReport.compose(input())))
-                }
-                close {
-                    if (issue.truncated) app.notice("The report was too long for a link, so it's copied. Paste it into the issue where it asks.")
-                    app.openExternally(issue.url)
-                }
+            ActionPill("Copy report", OrielIcons.Copy, enabled = ready, filled = true, modifier = Modifier.fillMaxWidth(), onClick = {
+                context.getSystemService(ClipboardManager::class.java)?.setPrimaryClip(ClipData.newPlainText("ClearStream diagnostics", ProblemReport.compose(input())))
+                close { app.notice("Scrubbed report copied to clipboard") }
             })
             Text(
-                if (ready) "Nothing is posted until you submit it there" else "Say what happened to send it",
+                "Stored on this device only. Nothing is sent automatically.",
                 style = MaterialTheme.typography.bodySmall, color = quietInk(), textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
             ActionPill("Share…", OrielIcons.Share, enabled = ready, modifier = Modifier.fillMaxWidth(), onClick = {
                 val send = Intent(Intent.ACTION_SEND)
                     .setType("text/plain")
-                    .putExtra(Intent.EXTRA_SUBJECT, "Oriel problem report: ${kind.label}")
+                    .putExtra(Intent.EXTRA_SUBJECT, "ClearStream diagnostics: ${kind.label}")
                     .putExtra(Intent.EXTRA_TEXT, ProblemReport.compose(input()))
-                close { runCatching { context.startActivity(Intent.createChooser(send, "Share problem report")) } }
+                close { runCatching { context.startActivity(Intent.createChooser(send, "Share diagnostics")) } }
             })
         }
     }

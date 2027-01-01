@@ -37,6 +37,7 @@ object CredentialGuard : Interceptor {
 
     fun isTrusted(url: HttpUrl): Boolean {
         if (!url.isHttps || url.port != 443) return false
+        if (url.username.isNotEmpty() || url.password.isNotEmpty()) return false
         val host = url.host.lowercase()
         return TRUSTED_DOMAINS.any { host == it || host.endsWith(".$it") }
     }
