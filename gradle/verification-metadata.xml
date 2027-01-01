@@ -47,5 +47,38 @@
             <sha256 value="634ed79bc40997f7d820e2d60e31279cd7b4a93f0d89e9e781119e58c97352b9" origin="JitPack v0.13.2 artifact checksum"/>
          </artifact>
       </component>
+      <component group="com.github.MetrolistGroup.quackjs" name="quackjs" version="0.1.4">
+         <artifact name="quackjs-0.1.4.jar">
+            <sha256 value="b71ff97804c7cf1485e167952ed44118b99850a7d68b63a56fb6142d8911642d" origin="JitPack quackjs 0.1.4 artifact checksum"/>
+         </artifact>
+         <artifact name="quackjs-0.1.4.module">
+            <sha256 value="a8826478610990e67d6b9f626838b24b353ae4db57e8d00a83296147600f0396" origin="JitPack quackjs 0.1.4 artifact checksum"/>
+         </artifact>
+         <artifact name="quackjs-0.1.4.pom">
+            <sha256 value="e78de832be7835c3f10442602cb112b94976b9a2d4753a0180e690c2e31b7de1" origin="JitPack quackjs 0.1.4 artifact checksum"/>
+         </artifact>
+      </component>
+      <component group="com.github.MetrolistGroup.quackjs" name="quackjs-android" version="0.1.4">
+         <artifact name="quackjs-android-0.1.4.aar">
+            <sha256 value="844bcc72f11c7e2b16af827561f35622231bbca06b5f7101fbcb900eb6dab836" origin="JitPack quackjs 0.1.4 artifact checksum"/>
+         </artifact>
+         <artifact name="quackjs-android-0.1.4.module">
+            <sha256 value="e3eee881abe353131a992e868c3bccbdd254bd0ac7f56e9f9649b1c93bf192c8" origin="JitPack quackjs 0.1.4 artifact checksum"/>
+         </artifact>
+         <artifact name="quackjs-android-0.1.4.pom">
+            <sha256 value="ad3d78b03eb2e5f3a4c2fb637bfca457c32fd13b05419dd83ed98dece37bcc0d" origin="JitPack quackjs 0.1.4 artifact checksum"/>
+         </artifact>
+      </component>
+      <component group="com.github.MetrolistGroup.quackjs" name="quackjs-jvm" version="0.1.4">
+         <artifact name="quackjs-jvm-0.1.4.jar">
+            <sha256 value="a5bc44df0597363148eeccfcb7dd65a5ea9da5b3b38d76523839dcb969ce6fef" origin="JitPack quackjs 0.1.4 artifact checksum"/>
+         </artifact>
+         <artifact name="quackjs-jvm-0.1.4.module">
+            <sha256 value="4ae3fd4610980519c9b37f920f938e9069ae62093b23fccc880264668a49b4eb" origin="JitPack quackjs 0.1.4 artifact checksum"/>
+         </artifact>
+         <artifact name="quackjs-jvm-0.1.4.pom">
+            <sha256 value="c38ff744de389a2ef8964026500a97ff772a076924122dc94105484b3468e166" origin="JitPack quackjs 0.1.4 artifact checksum"/>
+         </artifact>
+      </component>
    </components>
 </verification-metadata>
