@@ -35,7 +35,7 @@ class InventedLiveStream : Interceptor {
         val path = request.url.encodedPath
         val reply = when {
             offline -> throw IOException("invented outage")
-            path == "/watch" -> """{"PLAYER_JS_URL":"/s/player/invented/player_ias.vflset/en_US/base.js","STS":20000,"INNERTUBE_CLIENT_VERSION":"1.0","visitorData":"invented"}"""
+            path == "/watch" || path.startsWith("/embed/") -> CONFIG
             path.endsWith("/player") -> PLAYER.also { resolves++ }
             path.endsWith("/index.m3u8") -> MASTER
             path.endsWith("/media.m3u8") -> media()
@@ -55,6 +55,10 @@ class InventedLiveStream : Interceptor {
     companion object {
         const val WINDOW_S = 600
         private const val SEGMENT_S = 5
+        // InnerTubeX 0.11.5+ moved WEB_EMBEDDED_PLAYER out of automatic watch selection into the /embed fallback.
+        private const val CONFIG = """
+            {"PLAYER_JS_URL":"/s/player/invented/player_ias.vflset/en_US/base.js",
+             "STS":20000,"INNERTUBE_CLIENT_VERSION":"1.0","visitorData":"invented","encryptedHostFlags":"invented"}"""
         private const val PLAYER = """
             {"playabilityStatus":{"status":"OK"},
              "videoDetails":{"videoId":"fakeVideo03","title":"Now","lengthSeconds":"0","isLive":true,"isLiveContent":true,"author":"Nobody","channelId":"UCinvented","viewCount":"1"},
