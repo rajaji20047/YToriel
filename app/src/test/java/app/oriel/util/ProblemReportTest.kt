@@ -45,6 +45,9 @@ class ProblemReportTest {
         assertEquals("yes", s["Signed in"])
         assertEquals("off", s["SponsorBlock"])
         assertEquals("off", s["Return YouTube Dislike"])
+        assertEquals("off", s["Prefer Opus"])
+        assertEquals("off", s["Stable volume"])
+        assertEquals("Off", s["Volume boost"])
         assertEquals("no", ProblemReport.settingsSummary(SettingsState(), false).toMap()["Signed in"])
     }
 

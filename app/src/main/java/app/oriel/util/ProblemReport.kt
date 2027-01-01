@@ -190,6 +190,9 @@ object ProblemReport {
         "Video on Wi-Fi" to s.videoWifi.label,
         "Video on mobile data" to s.videoCellular.label,
         "Sound quality" to s.audioQuality.label,
+        "Prefer Opus" to onOff(s.preferOpus),
+        "Stable volume" to onOff(s.stableVolume),
+        "Volume boost" to s.volumeBoost.label,
         "Data saver" to onOff(s.dataSaver),
         "Protocol" to s.transport.label,
         // The account in use's, not the old setting: Premium belongs to an account.

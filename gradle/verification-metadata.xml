@@ -17,34 +17,34 @@
       </trusted-artifacts>
    </configuration>
    <components>
-      <component group="com.github.MetrolistGroup.innertubex" name="innertubex" version="v0.10.0">
-         <artifact name="innertubex-v0.10.0.module">
-            <sha256 value="c2a8ddb0f0a2a80fe8f58ce9e72dd7b915b8ac5966e3f8f782e09c9a4d5e594f" origin="JitPack, checked against the Gradle cache"/>
+      <component group="com.github.MetrolistGroup.innertubex" name="innertubex" version="v0.13.2">
+         <artifact name="innertubex-v0.13.2.module">
+            <sha256 value="304f1a5721466069bfd5ea694270d34dea81db78391b4d88ae93fd09e4fce6bb" origin="JitPack v0.13.2 artifact checksum"/>
          </artifact>
-         <artifact name="innertubex-v0.10.0.pom">
-            <sha256 value="88f351a3c4cddebb4575caede19618488003ae1f7c64411eec31d098e30c01e8" origin="JitPack, checked against the Gradle cache"/>
-         </artifact>
-      </component>
-      <component group="com.github.MetrolistGroup.innertubex" name="innertubex-android" version="v0.10.0">
-         <artifact name="innertubex-android-v0.10.0.aar">
-            <sha256 value="43717b92f3c3965b0eb172db4404776ea90e8565eff298e2d784e2981f8fd23b" origin="JitPack, checked against the Gradle cache"/>
-         </artifact>
-         <artifact name="innertubex-android-v0.10.0.module">
-            <sha256 value="d410827273b9a313af60c1eb190b37e9b1ca5afae28d8187cfdf8eff20bac8c4" origin="JitPack, checked against the Gradle cache"/>
-         </artifact>
-         <artifact name="innertubex-android-v0.10.0.pom">
-            <sha256 value="b6fb0324d21326616b81aa68627c18a5dc913489da283339559a1f474bbabe9a" origin="JitPack, checked against the Gradle cache"/>
+         <artifact name="innertubex-v0.13.2.pom">
+            <sha256 value="2562eade2321e4b7fd55d7530201d9f918eb68bb1c561aff57b4d2d6dea9aa45" origin="JitPack v0.13.2 artifact checksum"/>
          </artifact>
       </component>
-      <component group="com.github.MetrolistGroup.innertubex" name="innertubex-desktop" version="v0.10.0">
-         <artifact name="innertubex-desktop-v0.10.0.jar">
-            <sha256 value="1578616d973031bb8a14e0757600917da09b74865ce4bdf779142d232e5f316e" origin="JitPack, checked against the Gradle cache"/>
+      <component group="com.github.MetrolistGroup.innertubex" name="innertubex-android" version="v0.13.2">
+         <artifact name="innertubex-android-v0.13.2.aar">
+            <sha256 value="c214cea680d26b285f15d1d136a7e4f94ebf6c8aebc41f5df132cbeea9241028" origin="JitPack v0.13.2 artifact checksum"/>
          </artifact>
-         <artifact name="innertubex-desktop-v0.10.0.module">
-            <sha256 value="3dab55dc0eb6d2e739d2ee3e6a527fda0994cae6e3a9b2c3b5e0181aa1b30ed6" origin="JitPack, checked against the Gradle cache"/>
+         <artifact name="innertubex-android-v0.13.2.module">
+            <sha256 value="18fecb4fcb9ed70394b327e9a67ffb0060b0f4fe6967f6bd25e8241f922890bd" origin="JitPack v0.13.2 artifact checksum"/>
          </artifact>
-         <artifact name="innertubex-desktop-v0.10.0.pom">
-            <sha256 value="a22bafc40283bc3ece5de84c04368ff294c407aa9ed2b98da0d1f85c59f919bd" origin="JitPack, checked against the Gradle cache"/>
+         <artifact name="innertubex-android-v0.13.2.pom">
+            <sha256 value="d04173c44db69662971215ebd3fedfbbdd4a9f49d5319719cad9e50a2aa8b293" origin="JitPack v0.13.2 artifact checksum"/>
+         </artifact>
+      </component>
+      <component group="com.github.MetrolistGroup.innertubex" name="innertubex-desktop" version="v0.13.2">
+         <artifact name="innertubex-desktop-v0.13.2.jar">
+            <sha256 value="26af1197c862daff19e38c9bec871716fd02a5d04b478968c35d7bc9c0e8306d" origin="JitPack v0.13.2 artifact checksum"/>
+         </artifact>
+         <artifact name="innertubex-desktop-v0.13.2.module">
+            <sha256 value="95d972ef2400ae692ca7019323a86e7686854c19ccfd65f8b0b5ed45811f95bd" origin="JitPack v0.13.2 artifact checksum"/>
+         </artifact>
+         <artifact name="innertubex-desktop-v0.13.2.pom">
+            <sha256 value="634ed79bc40997f7d820e2d60e31279cd7b4a93f0d89e9e781119e58c97352b9" origin="JitPack v0.13.2 artifact checksum"/>
          </artifact>
       </component>
    </components>
