@@ -46,6 +46,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Full history lets guardrails' --no-merges ignore GitHub's synthetic PR merge commit.
+          fetch-depth: 0
           # The build runs third-party Gradle plugins; they get no token left in .git/config.
           persist-credentials: false
       - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
@@ -63,6 +65,8 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - name: Verify
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
         run: scripts/verify.sh
       - name: Release build (R8, unsigned)
         run: ./gradlew :app:assembleRelease
@@ -76,10 +80,4 @@ jobs:
             app/build/outputs/roborazzi/
             app/build/reports/
             core/build/reports/
-          retention-days: 14
-      - name: Keep the debug APK
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: oriel-debug
-          path: app/build/outputs/apk/debug/*.apk
           retention-days: 14

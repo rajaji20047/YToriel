@@ -78,7 +78,7 @@ enum class ThemeMode(val label: String) { @SerialName("SYSTEM") SYSTEM("Follow p
 @Serializable
 enum class Accent(val label: String) {
     /** Coral, the default. */
-    @SerialName("ORIEL") ORIEL("Oriel"),
+    @SerialName("ORIEL") ORIEL("ClearStream"),
     @SerialName("AMBER") AMBER("Amber"), @SerialName("GREEN") GREEN("Green"), @SerialName("BLUE") BLUE("Blue"),
     @SerialName("INDIGO") INDIGO("Indigo"), @SerialName("PINK") PINK("Pink"), @SerialName("GRAPHITE") GRAPHITE("Graphite"),
 }
@@ -115,10 +115,10 @@ data class SettingsState(
     val sideSwipes: Boolean = false,
     // Start videos in the language they were made in, not YouTube's dub (often a machine one) in the app's language.
     val preferOriginalAudio: Boolean = true,
-    // Community extras
-    val sponsorBlock: Boolean = true,
+    // Community extras (kept optional; off by default so traffic stays YouTube-only until enabled)
+    val sponsorBlock: Boolean = false,
     val sponsorCategories: Set<String> = SponsorBlock.DEFAULT_CATEGORIES,
-    val returnDislike: Boolean = true,
+    val returnDislike: Boolean = false,
     // Library
     val pauseHistory: Boolean = false,
     val pauseSearchHistory: Boolean = false,
@@ -143,8 +143,6 @@ data class SettingsState(
     val prefetchNext: Boolean = true,
     // Hints
     val signInBannerDismissed: Boolean = false,
-    // Privacy: anonymous usage counts; null until asked, off unless the person says yes.
-    val telemetry: Boolean? = null,
 ) {
     val prefetching: Boolean get() = prefetchNext && !dataSaver
 }
@@ -168,8 +166,7 @@ class Settings(private val context: Context) {
         val text = prefs.getString(KEY, null) ?: return SettingsState()
         val doc = runCatching { AppJson.parseToJsonElement(text).jsonObject }.getOrElse { e ->
             CrashLog.nonFatal(context, "Settings parse", e)
-            // Nothing could be kept. The usage-counts question may have been answered: off, rather than asking again.
-            return SettingsState(telemetry = false).also { store(it, now = true) }
+            return SettingsState().also { store(it, now = true) }
         }
         val from = Schema.SETTINGS.version(doc)
         val (state, partial) = decode(Schema.SETTINGS.read(doc)) { CrashLog.nonFatal(context, "Settings decode", it) }
@@ -224,16 +221,14 @@ class Settings(private val context: Context) {
             Schema.SETTINGS.write(StoreJson.encodeToJsonElement(SettingsState.serializer(), state).jsonObject).toString()
 
         /**
-         * [doc] as settings. A value that can't be read costs only itself: the rest, the
-         * answer to the usage-counts question above all, is kept. The second value says
-         * whether anything was dropped.
+         * [doc] as settings. A value that can't be read costs only itself: the rest is kept.
+         * The second value says whether anything was dropped.
          */
         internal fun decode(doc: JsonObject, onError: (Throwable) -> Unit = {}): Pair<SettingsState, Boolean> {
             runCatching { return AppJson.decodeFromJsonElement(SettingsState.serializer(), doc) to false }.onFailure(onError)
             val good = doc.filter { (k, v) -> runCatching { AppJson.decodeFromJsonElement(SettingsState.serializer(), JsonObject(mapOf(k to v))) }.isSuccess }
             val state = runCatching { AppJson.decodeFromJsonElement(SettingsState.serializer(), JsonObject(good)) }.getOrDefault(SettingsState())
-            // An answer that was there but can't be read counts as no, rather than asking again.
-            return (if (state.telemetry == null && "telemetry" in doc) state.copy(telemetry = false) else state) to true
+            return state to true
         }
     }
 }

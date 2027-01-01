@@ -115,6 +115,8 @@ fun LoginScreen(reauth: String? = null) {
                         settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                         settings.safeBrowsingEnabled = true
                         settings.setGeolocationEnabled(false)
+                        @Suppress("DEPRECATION")
+                        settings.saveFormData = false
                         // window.open loads in this WebView, through the same host check, never a new one.
                         settings.setSupportMultipleWindows(false)
                         settings.javaScriptCanOpenWindowsAutomatically = false
@@ -245,7 +247,7 @@ internal enum class LoginNavigation { LOAD, EXTERNAL, BLOCK }
  */
 @VisibleForTesting
 internal fun loginNavigation(url: Uri, isMainFrame: Boolean): LoginNavigation = when {
-    url.scheme == "https" && isSignInHost(url.host) -> LoginNavigation.LOAD
+    url.scheme == "https" && (url.port == -1 || url.port == 443) && url.userInfo.isNullOrEmpty() && isSignInHost(url.host) -> LoginNavigation.LOAD
     isMainFrame && (url.scheme == "https" || url.scheme == "http") && !url.host.isNullOrEmpty() -> LoginNavigation.EXTERNAL
     else -> LoginNavigation.BLOCK
 }

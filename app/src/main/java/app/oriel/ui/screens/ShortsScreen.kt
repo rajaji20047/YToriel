@@ -143,7 +143,7 @@ fun ShortsScreen(startId: String?, queue: List<String> = emptyList()) {
     }
 
     // The main player rests while Shorts play.
-    LaunchedEffect(Unit) { app.connection.pause(); graph.telemetry.track("shorts_open") }
+    LaunchedEffect(Unit) { app.connection.pause() }
 
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle, player) {

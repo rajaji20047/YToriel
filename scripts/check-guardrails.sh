@@ -44,7 +44,9 @@ check "No credentials in source" \
 check "Cookies and auth headers are never logged" \
   '(Log\.[dviwe]|println|Timber\.[dviwe])\(.*(cookie|authorization|sapisid)' -i
 check "No analytics or ad SDKs" \
-  'com\.google\.firebase|crashlytics|play-services-(ads|analytics|measurement)|com\.appsflyer|com\.adjust\.sdk|com\.facebook\.android|com\.mixpanel|com\.amplitude|io\.sentry|com\.segment|admob' -i
+  'com\.google\.firebase|crashlytics|play-services-(ads|analytics|measurement)|com\.appsflyer|com\.adjust\.sdk|com\.facebook\.android|com\.mixpanel|com\.amplitude|io\.sentry|com\.segment|admob|aptabase\.com|APTABASE_KEY' -i
+check "No self-updater or owner-facing GitHub API/issue endpoints" \
+  'REQUEST_INSTALL_PACKAGES|api\.github\.com/repos/khush2003|github\.com/khush2003/oriel/issues' -i
 
 echo "Android hardening"
 check "No debuggable builds" 'android:debuggable="true"|isDebuggable *= *true'
@@ -60,7 +62,7 @@ check "WebView debugging only in debug builds" 'setWebContentsDebuggingEnabled\(
 check "No world-readable or world-writable files" 'MODE_WORLD_(READABLE|WRITEABLE)'
 # The updater installs code from the internet: it must keep checking the release's SHA256SUMS.txt
 # and that the APK is signed like the installed app (docs/RELEASING.md).
-update=$(git ls-files --cached --others --exclude-standard -- 'app/src/main/java/app/oriel/update/*.kt')
+update=$(git ls-files --cached --others --exclude-standard -- 'app/src/main/java/app/oriel/update/*.kt' | while read -r f; do [ -f "$f" ] && echo "$f"; done)
 if [ -n "$update" ]; then
   if grep -q 'SHA256SUMS' $update && grep -q 'MessageDigest' $update && grep -q 'GET_SIGNING_CERTIFICATES' $update; then
     pass "Updates are checked against SHA256SUMS.txt and the app's signing certificate"
@@ -93,7 +95,7 @@ emails=$(git ls-files -z | xargs -0 grep -IhoE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+
 if [ -n "$emails" ]; then fail "No personal email addresses in files"; echo "$emails" | sed 's/^/    /'; else pass "No personal email addresses in files"; fi
 
 range=${BASE_REF:+$BASE_REF..HEAD}
-authors=$(git log --format='%ae%n%ce' ${range:-HEAD} | sort -u \
+authors=$(git log --no-merges --format='%ae%n%ce' ${range:-HEAD} | sort -u \
   | grep -viE '@users\.noreply\.github\.com$|^noreply@github\.com$|@anthropic\.com$' || true)
 if [ -n "$authors" ]; then fail "Commits use GitHub noreply addresses"; echo "$authors" | sed 's/^/    /'; else pass "Commits use GitHub noreply addresses"; fi
 
@@ -106,8 +108,8 @@ n='(0|[1-9][0-9]*)'
 semver="^$n\\.$n\\.$n(-(beta|rc)\\.[1-9][0-9]*)?$"
 if [[ "$version" =~ $semver ]]; then pass "Version $version is strict SemVer (docs/RELEASING.md)"; else fail "Version '$version' isn't strict SemVer: MAJOR.MINOR.PATCH, optionally -beta.N or -rc.N (docs/RELEASING.md)"; fi
 
-if grep -q 'Made by khush2003' app/src/main/java/app/oriel/ui/screens/SettingsScreen.kt \
-  && grep -q 'Oriel © 2026 khush2003' app/src/main/java/app/oriel/ui/screens/SettingsScreen.kt \
+if grep -q 'Based on Oriel by khush2003' app/src/main/java/app/oriel/ui/screens/SettingsScreen.kt \
+  && grep -q 'https://github.com/khush2003/oriel' app/src/main/java/app/oriel/ui/screens/SettingsScreen.kt \
   && grep -q 'Copyright (C) 2026 khush2003' NOTICE; then
   pass "Author credit and copyright are intact (NOTICE, section 7(b))"
 else

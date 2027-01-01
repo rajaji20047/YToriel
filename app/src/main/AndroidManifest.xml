@@ -8,18 +8,11 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- In-app updates: Oriel installs only its own releases, verified first (see update/Updates.kt). -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Voice search: to see whether a speech recogniser is installed (Android 11's package visibility). -->
     <queries>
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
-        </intent>
-        <!-- In-app updates: to check that the installer's confirmation is the system package installer's. -->
-        <intent>
-            <action android:name="android.intent.action.INSTALL_PACKAGE" />
-            <data android:scheme="content" android:mimeType="application/vnd.android.package-archive" />
         </intent>
     </queries>
 
@@ -90,11 +83,6 @@
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
             </intent-filter>
         </receiver>
-
-        <!-- PackageInstaller's results for our own update sessions; only our PendingIntent reaches it. -->
-        <receiver
-            android:name=".update.UpdateReceiver"
-            android:exported="false" />
 
         <meta-data
             android:name="com.google.android.gms.car.application"

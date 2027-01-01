@@ -25,7 +25,7 @@ class ProblemReportTest {
         videoLink = "https://youtu.be/dQw4w9WgXcQ",
         includeDiagnostics = include,
         header = header,
-        settings = ProblemReport.settingsSummary(SettingsState(transport = Transport.SABR), signedIn = true, telemetryAvailable = true),
+        settings = ProblemReport.settingsSummary(SettingsState(transport = Transport.SABR), signedIn = true),
         crashes = crashes,
         trail = trail,
     )
@@ -41,12 +41,11 @@ class ProblemReportTest {
     }
 
     @Test fun settingsSayWhetherSignedInButNeverWho() {
-        val s = ProblemReport.settingsSummary(SettingsState(telemetry = null), signedIn = true, telemetryAvailable = true).toMap()
+        val s = ProblemReport.settingsSummary(SettingsState(), signedIn = true).toMap()
         assertEquals("yes", s["Signed in"])
-        assertEquals("not asked yet", s["Usage counts"])
-        assertEquals("on", s["SponsorBlock"])
-        assertEquals("not in this build", ProblemReport.settingsSummary(SettingsState(), false, telemetryAvailable = false).toMap()["Usage counts"])
-        assertEquals("no", ProblemReport.settingsSummary(SettingsState(), false, false).toMap()["Signed in"])
+        assertEquals("off", s["SponsorBlock"])
+        assertEquals("off", s["Return YouTube Dislike"])
+        assertEquals("no", ProblemReport.settingsSummary(SettingsState(), false).toMap()["Signed in"])
     }
 
     @Test fun theirOwnWordsAreScrubbedToo() {

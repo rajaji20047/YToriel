@@ -185,6 +185,9 @@ class AccountManager(
         val index = store.index
         val known = dataSyncId?.let { id -> index.profiles.firstOrNull { !it.isGuest && it.dataSyncId == id } }
             ?: reauth?.let(index::profile)?.takeIf { !it.isGuest && it.dataSyncId == null }
+        // If both ids aren't known and equal, this could be a different account reusing the slot:
+        // drop cached pages so the previous account's feeds never show (Issue #73).
+        val unverifiedReauth = known != null && (known.dataSyncId == null || dataSyncId == null || known.dataSyncId != dataSyncId)
         if (known == null && index.profiles.count { !it.isGuest } >= ProfileStore.MAX_ACCOUNTS) return SignInResult.TOO_MANY
         val id = known?.id ?: store.newId()
         val credential = known?.credential ?: id
@@ -197,6 +200,7 @@ class AccountManager(
             .copy(credential = credential, dataSyncId = dataSyncId ?: known?.dataSyncId, merged = false, lastSync = 0L)
         store.update(cookies = mapOf(credential to sealed)) { idx -> if (known != null) idx.with(profile) else idx.copy(profiles = idx.profiles + profile) }
         withContext(NonCancellable) {
+            if (unverifiedReauth) withContext(Dispatchers.IO) { pages.delete(profile.id) }
             if (profile.id == _active.value.id) {
                 epochCounter.incrementAndGet()
                 withContext(Dispatchers.IO) {

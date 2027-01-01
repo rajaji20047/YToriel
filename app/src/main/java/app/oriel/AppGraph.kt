@@ -20,7 +20,6 @@ import app.oriel.data.PageDiskCache
 import app.oriel.data.ProfileStore
 import app.oriel.data.SecretBox
 import app.oriel.data.Settings
-import app.oriel.data.Telemetry
 import app.oriel.playback.AdaptiveSources
 import app.oriel.playback.MediaCaches
 import app.oriel.playback.StreamDataSources
@@ -91,7 +90,6 @@ class AppGraph(val context: Context) {
     val okHttp: OkHttpClient by okHttpLazy
 
     val settings = Settings(context)
-    val telemetry = Telemetry(settings, scope)
     private val throughput = app.oriel.playback.Throughput()
     val network = NetworkMonitor(context)
     val connection = Connection(network, { yt }, scope).also { network.onSwitch = { it.onSwitch(); throughput.reset() } }
@@ -155,12 +153,24 @@ class AppGraph(val context: Context) {
     }
 
     /**
-     * For the community services, which aren't YouTube: a client of their own, so nothing added
-     * to YouTube's requests (the session cookie above all) can ever reach them.
+     * For the optional community services (off by default), which aren't YouTube: a separate
+     * OkHttp client with its own dispatcher and connection pool, so neither cookies nor
+     * connection metadata are shared with YouTube requests.
      */
+    private val extrasOkHttp by lazy {
+        OkHttpClient.Builder()
+            .dispatcher(Dispatcher().apply { maxRequests = 16; maxRequestsPerHost = 4 })
+            .connectionPool(ConnectionPool(4, 2, TimeUnit.MINUTES))
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .followSslRedirects(false)
+            .addNetworkInterceptor(CredentialGuard)
+            .apply { testInterceptor?.let(::addInterceptor) }
+            .build()
+    }
     private val extrasHttp by lazy {
         HttpClient(OkHttp) {
-            engine { preconfigured = okHttp }
+            engine { preconfigured = extrasOkHttp }
             install(HttpTimeout) {
                 requestTimeoutMillis = 15_000
                 connectTimeoutMillis = 15_000
@@ -210,19 +220,13 @@ class AppGraph(val context: Context) {
         // Shown once there's a screen to show them on.
         scope.launch { library.problems.collect { actions.noticeWhenShown(it) } }
         scope.launch(Dispatchers.IO) {
-            runCatching {
-                CrashLog.recordExits(context)
-                // Opt-in counts: the kind and the exception's class name, never a trace or message.
-                CrashLog.takeUncounted(context).forEach { telemetry.track("crash", mapOf("kind" to it.kind, "exception" to it.exception)) }
-            }
+            runCatching { CrashLog.recordExits(context) }
             crashesChecked.complete(Unit)
         }
-        // Opt-in usage counts: one "opened" each time the app comes to the foreground.
         scope.launch(Dispatchers.Main) {
             androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(androidx.lifecycle.LifecycleEventObserver { _, e ->
                 if (e == androidx.lifecycle.Lifecycle.Event.ON_START) connection.onShown(true)
                 if (e == androidx.lifecycle.Lifecycle.Event.ON_STOP) connection.onShown(false)
-                if (e == androidx.lifecycle.Lifecycle.Event.ON_START) telemetry.track("app_open", mapOf("signedIn" to account.signedIn.value))
             })
         }
         account.restore()
@@ -287,9 +291,9 @@ class AppGraph(val context: Context) {
     }
 
     companion object {
-        private const val TAG = "Oriel"
+        private const val TAG = "ClearStream"
         /** The Android Keystore key the sign-in cookies are sealed with. */
-        private const val KEY_ALIAS = "oriel.account.cookie"
+        private const val KEY_ALIAS = "clearstream.account.cookie"
         private const val KEY_LOCALE = "locale"
         private val PREFS = listOf("account", "session", "resolver", "diagnostics", "abr")
 

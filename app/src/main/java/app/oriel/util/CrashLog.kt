@@ -18,8 +18,7 @@ import java.util.concurrent.Executors
  * the last few crashes in full (uncaught exceptions as they happen; ANRs and native crashes
  * read back from Android on the next launch), and a short trail of errors the person saw or
  * that were caught on the way (playback errors, failed resolves and page loads). Nothing leaves
- * the phone unless the person sends a report, or has opted into usage counts, which carry a
- * crash's kind and exception class and nothing more.
+ * the phone unless the person copies or shares the scrubbed note themselves.
  *
  * Everything is scrubbed before it's written (see [Scrubber]), and no request headers are ever
  * recorded, so the sign-in cookie can't end up in a report.
@@ -34,7 +33,6 @@ object CrashLog {
     private const val PREFS = "diagnostics"
     private const val KEY_LAST_EXIT = "lastExit"
     private const val KEY_ASKED = "lastAsked"
-    private const val KEY_COUNTED = "lastCounted"
 
     /** The page on top, set as the UI navigates, so a crash says where it happened. */
     @Volatile var screen: String? = null
@@ -118,15 +116,6 @@ object CrashLog {
         prefs(context).edit { putLong(KEY_ASKED, time) }
     }
 
-    /** Crashes not yet counted (for opt-in usage counts), oldest first; each is handed out once. */
-    fun takeUncounted(context: Context): List<CrashRecord> {
-        val prefs = prefs(context)
-        val counted = prefs.getLong(KEY_COUNTED, 0L)
-        val fresh = crashes(context).filter { it.time > counted }.sortedBy { it.time }
-        fresh.lastOrNull()?.let { prefs.edit { putLong(KEY_COUNTED, it.time) } }
-        return fresh
-    }
-
     // ---- the device, for a report's header -------------------------------------------------
 
     /** Facts about the build and the device that help with a report; nothing that identifies the person. */
@@ -136,7 +125,7 @@ object CrashLog {
         val gb = Math.round(mem.totalMem / (1024.0 * 1024 * 1024)).coerceAtLeast(1)
         val metrics = context.resources.displayMetrics
         return listOf(
-            "App" to "Oriel ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), ${BuildConfig.BUILD_TYPE}",
+            "App" to "ClearStream ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}), ${BuildConfig.BUILD_TYPE}",
             "Installed from" to installSource(context),
             "Device" to "${Build.MANUFACTURER} ${Build.MODEL}",
             "Android" to "${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",

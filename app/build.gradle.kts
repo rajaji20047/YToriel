@@ -26,15 +26,11 @@ android {
     compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
-        applicationId = "app.oriel"
+        applicationId = "io.github.rajaji20047.clearstream"
         minSdk = 26
         targetSdk = 36
-        versionCode = 29
-        versionName = "1.1.0-beta.2"
-        // Opt-in usage counts (see Telemetry.kt). Empty, the default, builds an app that reports
-        // nowhere and never asks: set -PaptabaseKey=A-EU-… or APTABASE_KEY for official releases.
-        val aptabaseKey = (project.findProperty("aptabaseKey") as String?) ?: System.getenv("APTABASE_KEY") ?: ""
-        buildConfigField("String", "APTABASE_KEY", "\"$aptabaseKey\"")
+        versionCode = 30
+        versionName = "1.1.0-beta.3"
     }
 
     signingConfigs {

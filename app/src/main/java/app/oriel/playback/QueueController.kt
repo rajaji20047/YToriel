@@ -198,8 +198,6 @@ class QueueController(
     /** Plays [videos] from [startIndex]; the context says how to continue past the end. */
     fun play(videos: List<Video>, startIndex: Int = 0, context: QueueContext = QueueContext(), positionMs: Long? = null, shuffle: Boolean = false) {
         if (videos.isEmpty()) return
-        // Counts only: never which video.
-        graph.telemetry.track("video_play", mapOf("short" to videos[startIndex.coerceIn(videos.indices)].isShort, "queue" to (videos.size > 1), "shuffle" to shuffle))
         extending?.cancel()
         extendTried = null
         _context.value = context

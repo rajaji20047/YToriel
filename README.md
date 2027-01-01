@@ -1,6 +1,23 @@
-<p align="center"><img src="assets/hero.webp" alt="Oriel: a fluid, open-source YouTube client for Android. Three phones show a video page, Home and a Short."></p>
+# ClearStream
 
-# Oriel
+A privacy- and security-hardened Android YouTube client based on [Oriel by khush2003](https://github.com/khush2003/oriel).
+
+> **Note:** ClearStream is a modified fork of [Oriel by khush2003](https://github.com/khush2003/oriel) (GPL-3.0-only with `NOTICE` attribution terms). It is not made by, endorsed by, or affiliated with khush2003, YouTube, or Google.
+
+## Changes from upstream Oriel
+
+- **New app identity:** renamed to **ClearStream**, package ID `io.github.rajaji20047.clearstream`, and an original adaptive play-prism icon.
+- **Zero upstream/owner traffic:** completely removed Aptabase telemetry, the in-app GitHub auto-updater (`api.github.com` + `REQUEST_INSTALL_PACKAGES`), and GitHub issue links pointing to upstream.
+- **Optional community services kept, default OFF:** SponsorBlock and Return YouTube Dislike stay available in Settings › Skipping, disabled by default, and use a completely isolated OkHttp client/dispatcher/connection pool separate from YouTube traffic.
+- **Hardening fixes:**
+  - Fixed cached-page cross-account leak on unverified re-authentication (upstream Issue #73).
+  - Hardened `CredentialGuard` and `LoginScreen` navigation checks against URL userinfo and non-443 ports, and disabled WebView `saveFormData`.
+  - Local diagnostics viewer stays on-device with Copy/Share only (no outbound issue link).
+  - Dedicated Android Keystore alias (`clearstream.account.cookie`).
+
+## Original Oriel overview
+
+<p align="center"><img src="assets/hero.webp" alt="Oriel: a fluid, open-source YouTube client for Android. Three phones show a video page, Home and a Short."></p>
 
 A YouTube client for Android with a liquid glass interface. Pages grow out of what you tap and follow your finger, cards take their colour from their pictures, and videos and Shorts load ahead so they open quickly. It's for watching videos, not music, and it works signed out: signing in is optional and brings in your own home feed, subscriptions, playlists, likes and history.
 

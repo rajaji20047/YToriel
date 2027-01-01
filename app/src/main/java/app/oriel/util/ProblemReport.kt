@@ -1,16 +1,15 @@
 package app.oriel.util
 
 import app.oriel.data.SettingsState
-import java.net.URLEncoder
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** What the person is reporting; each kind opens its own GitHub issue form. */
-enum class ReportKind(val label: String, val template: String) {
-    BROKEN("Something's broken", "bug_report.yml"),
-    PLAYBACK("A video won't play", "playback_problem.yml"),
-    CRASH("The app crashed", "bug_report.yml"),
+/** What kind of local diagnostic note is being composed. */
+enum class ReportKind(val label: String) {
+    BROKEN("Something's broken"),
+    PLAYBACK("A video won't play"),
+    CRASH("The app crashed"),
 }
 
 /**
@@ -131,7 +130,7 @@ object ProblemReport {
 
     fun compose(input: ReportInput, maxChars: Int = MAX_CHARS): String {
         val text = buildString {
-            appendLine("Oriel problem report: ${input.kind.label}")
+            appendLine("ClearStream diagnostics: ${input.kind.label}")
             appendLine()
             appendLine("What happened:")
             appendLine(input.description.trim().ifEmpty { "(not described)" })
@@ -187,7 +186,7 @@ object ProblemReport {
     }
 
     /** The settings that help diagnose a problem; never the account, only whether there is one. */
-    fun settingsSummary(s: SettingsState, signedIn: Boolean, telemetryAvailable: Boolean, premium: Boolean = false): List<Pair<String, String>> = listOf(
+    fun settingsSummary(s: SettingsState, signedIn: Boolean, premium: Boolean = false): List<Pair<String, String>> = listOf(
         "Video on Wi-Fi" to s.videoWifi.label,
         "Video on mobile data" to s.videoCellular.label,
         "Sound quality" to s.audioQuality.label,
@@ -201,11 +200,6 @@ object ProblemReport {
         "Signed in" to if (signedIn) "yes" else "no",
         "SponsorBlock" to onOff(s.sponsorBlock),
         "Return YouTube Dislike" to onOff(s.returnDislike),
-        "Usage counts" to when {
-            !telemetryAvailable -> "not in this build"
-            s.telemetry == null -> "not asked yet"
-            else -> onOff(s.telemetry)
-        },
     )
 
     private fun onOff(b: Boolean) = if (b) "on" else "off"
@@ -217,101 +211,4 @@ object ProblemReport {
     }
 
     fun stamp(time: Long): String = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(time))
-}
-
-/**
- * The link that opens a new GitHub issue with the matching form filled in (the form's field ids
- * as query parameters; see .github/ISSUE_TEMPLATE). Browsers and GitHub stop at a URL of a few
- * thousand characters, so a report that doesn't fit is cut, with a line asking for the full one
- * to be pasted from the clipboard; [Link.truncated] says the caller must put it there.
- */
-object IssueLink {
-    const val NEW_ISSUE = "https://github.com/khush2003/oriel/issues/new"
-    const val MAX_URL = 7_000
-    const val PASTE_NOTE = "[Cut to fit in a link. Oriel copied the full report: paste it here in place of this part.]"
-    private const val MAX_DESCRIPTION_ENCODED = 2_500
-
-    data class Link(val url: String, val truncated: Boolean)
-
-    fun build(
-        kind: ReportKind,
-        description: String,
-        videoLink: String?,
-        version: String,
-        device: String,
-        diagnostics: String?,
-        crashSignature: String? = null,
-        maxLength: Int = MAX_URL,
-    ): Link {
-        var truncated = false
-        val said = Scrubber.scrub(description.trim())
-        val what = fit(said, "…", MAX_DESCRIPTION_ENCODED).also { if (it != said) truncated = true }
-        val link = videoLink?.trim()?.takeIf { it.isNotEmpty() }?.take(300)?.let(Scrubber::scrub)
-        val fields = buildList {
-            add("template" to kind.template)
-            add("title" to title(kind, said, crashSignature))
-            when (kind) {
-                ReportKind.PLAYBACK -> {
-                    if (link != null) add("link" to link)
-                    add("what" to what)
-                    add("version" to "$version, $device")
-                }
-                else -> {
-                    add("what" to when {
-                        kind == ReportKind.CRASH && what.isEmpty() -> "Oriel closed unexpectedly."
-                        link != null -> "$what\n\nVideo: $link".trim()
-                        else -> what
-                    })
-                    add("version" to version)
-                    add("device" to device)
-                }
-            }
-        }
-        val report = diagnostics?.let(Scrubber::scrub)?.trimEnd()
-        if (report == null) return Link(url(fields), truncated)
-        // The playback form shows its report field as text already; the bug form's also takes
-        // screenshots, so the report goes in a code block there.
-        val (open, close) = if (kind == ReportKind.PLAYBACK) "" to "" else "```text\n" to "\n```"
-        val whole = url(fields + ("report" to open + report + close))
-        if (whole.length <= maxLength) return Link(whole, truncated)
-        val budget = maxLength - url(fields + ("report" to open + close)).length
-        val cut = fit(report, "\n…\n$PASTE_NOTE", budget, atLine = true)
-        return Link(url(fields + ("report" to open + cut + close)), true)
-    }
-
-    private fun title(kind: ReportKind, description: String, signature: String?): String {
-        val first = description.lineSequence().firstOrNull { it.isNotBlank() }?.trim().orEmpty()
-        val short = if (first.length > 72) first.take(71).trimEnd() + "…" else first
-        return when (kind) {
-            ReportKind.CRASH -> "Crash: " + (signature?.substringBefore(" @ ") ?: short.ifEmpty { "Oriel closed unexpectedly" })
-            ReportKind.PLAYBACK -> "Playback: " + short.ifEmpty { "a video won't play" }
-            ReportKind.BROKEN -> short
-        }
-    }
-
-    /**
-     * The longest start of [text] that, with [suffix] after it, encodes to at most [budget]
-     * characters; [text] itself when it fits. [atLine] cuts at a line end when one is near.
-     */
-    internal fun fit(text: String, suffix: String, budget: Int, atLine: Boolean = false): String {
-        if (encode(text).length <= budget) return text
-        var lo = 0
-        var hi = text.length
-        while (lo < hi) {
-            val mid = (lo + hi + 1) / 2
-            if (encode(text.take(safe(text, mid)) + suffix).length <= budget) lo = mid else hi = mid - 1
-        }
-        var n = safe(text, lo)
-        if (atLine) text.lastIndexOf('\n', n - 1).takeIf { it > n / 2 }?.let { n = it }
-        if (n <= 0) return if (encode(suffix.trimStart()).length <= budget) suffix.trimStart() else ""
-        return text.take(n).trimEnd() + suffix
-    }
-
-    /** Never ends between the two halves of a surrogate pair. */
-    private fun safe(text: String, n: Int) = if (n in 1..text.length && text[n - 1].isHighSurrogate()) n - 1 else n
-
-    private fun url(fields: List<Pair<String, String>>) = NEW_ISSUE + "?" + fields.joinToString("&") { (k, v) -> "$k=${encode(v)}" }
-
-    // Spaces as %20: a '+' isn't read as a space everywhere a link may pass through.
-    internal fun encode(s: String): String = URLEncoder.encode(s, "UTF-8").replace("+", "%20")
 }

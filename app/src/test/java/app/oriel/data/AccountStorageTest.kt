@@ -329,6 +329,23 @@ class AccountStorageTest {
         assertEquals("not json", prefs.getString("index.unreadable", null))
     }
 
+    @Test fun signingInToAnAccountWithMissingIdClearsCachedPages() = runBlocking {
+        val built = Built(SecretBox { key() })
+        built.manager.restore()
+        built.manager.signIn(cookie, dataSyncId = null)
+        val first = built.manager.active.value
+        val pageFile = File(files, "pages/v${PageDiskCache.VERSION}/${first.id}/home.json")
+        pageFile.parentFile!!.mkdirs()
+        pageFile.writeText("""{"items":[]}""")
+        assertTrue(pageFile.isFile)
+
+        // Re-authenticating a slot without a matching DATASYNC_ID clears saved pages (Issue #73).
+        assertEquals(AccountManager.SignInResult.SIGNED_IN_AGAIN, built.manager.signIn(other, dataSyncId = "fake-sync-b", reauth = first.id))
+        assertEquals(first.id, built.manager.active.value.id)
+        assertFalse(pageFile.exists())
+        assertEquals(other, built.yt.cookie)
+    }
+
     @Test fun afterASwitchNothingGoesOutWithTheAccountLeft() = runBlocking {
         val k = key()
         val built = Built(SecretBox { k })
