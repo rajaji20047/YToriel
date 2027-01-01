@@ -519,22 +519,23 @@ private fun LiquidFloatingTabBar(
         val h = ms[0].maxIntrinsicHeight(w)
         // At rest the bar and the search circle sit together in the middle; searching, the bar
         // draws in to the start and the field opens across the rest of the width.
-        val restBar = minOf(w.toFloat(), BAR_REST_WIDTH.toPx()) - h - gap
-        val x0 = (w - (restBar + gap + h)) / 2f
+        val restBar = (minOf(w.toFloat(), BAR_REST_WIDTH.toPx()) - h - gap).coerceAtLeast(0f)
+        val x0 = ((w - (restBar + gap + h)) / 2f).coerceAtLeast(0f)
         geo[2] = restBar
         val m = drawnIn()
         val out = dock.fold.value.coerceIn(0f, 1f)
         val barLeft = lerp(x0, 0f, m).coerceIn(0f, x0)
-        val barRight = lerp(x0 + restBar, h.toFloat(), m).coerceIn(barLeft + h * 0.6f, x0 + restBar)
+        val barMaxRight = maxOf(barLeft, x0 + restBar)
+        val barRight = lerp(x0 + restBar, h.toFloat(), m).coerceIn(minOf(barLeft + h * 0.6f, barMaxRight), barMaxRight)
         // Folded, the search circle stands at the far edge, leaving the middle to the mini player.
         val circle = lerp(x0 + restBar + gap, (w - h).toFloat(), out)
-        val searchLeft = lerp(circle, h + gap, open.value).coerceIn(0f, w - h * 0.6f)
-        val searchRight = lerp(circle + h, w.toFloat(), open.value).coerceIn(searchLeft + h * 0.6f, w.toFloat())
+        val searchLeft = lerp(circle, h + gap, open.value).coerceIn(0f, maxOf(0f, w - h * 0.6f))
+        val searchRight = lerp(circle + h, w.toFloat(), open.value).coerceIn(minOf(searchLeft + h * 0.6f, w.toFloat()), w.toFloat())
         geo[0] = circle
         geo[1] = circle - h - gap
-        geo[3] = searchRight - searchLeft
-        val bar = ms[0].measure(Constraints.fixed((barRight - barLeft).roundToInt(), h))
-        val search = ms[1].measure(Constraints.fixed((searchRight - searchLeft).roundToInt(), h))
+        geo[3] = (searchRight - searchLeft).coerceAtLeast(0f)
+        val bar = ms[0].measure(Constraints.fixed((barRight - barLeft).coerceAtLeast(0f).roundToInt(), h))
+        val search = ms[1].measure(Constraints.fixed((searchRight - searchLeft).coerceAtLeast(0f).roundToInt(), h))
         layout(w, h) {
             bar.placeRelative(barLeft.roundToInt(), 0)
             search.placeRelative(searchLeft.roundToInt(), 0)

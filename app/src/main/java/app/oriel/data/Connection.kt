@@ -5,6 +5,7 @@ import app.oriel.core.net.Pace
 import app.oriel.core.reach
 import app.oriel.util.NetworkMonitor
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -93,7 +94,7 @@ class Connection(private val network: NetworkMonitor, private val yt: () -> YouT
     /** The default network became another one: what's pooled belongs to the last. */
     fun onSwitch() {
         val yt = started ?: return
-        yt.dropConnections()
+        scope.launch(Dispatchers.IO) { yt.dropConnections() }
         yt.link.reset()
         recheck()
     }

@@ -187,7 +187,7 @@ class AppGraph(val context: Context) {
     val library = ActiveLibrary(scope, profiles::dir, report, prepare = profiles::adoptLegacyFiles, initial = profiles.index.active)
     val homeComposer by lazy { HomeComposer(yt, library) }
     val pages = PageDiskCache(File(context.cacheDir, "pages"), scope, report, profiles.index.active)
-    val account = AccountManager(profiles, { yt }, { builtYt }, { premium -> resolver.onSessionChanged(); resolver.premium = premium }, library, pages, scope)
+    val account = AccountManager(profiles, { yt }, { builtYt }, { premium -> resolver.premium = premium; resolver.onSessionChanged() }, library, pages, scope)
     val notifications = Notifications(account.active, profiles::dir, { yt }, scope, report)
     val actions = LibraryActions(this).also(account::addSwitchListener)
     val caches by lazy { MediaCaches(context, settings) }
